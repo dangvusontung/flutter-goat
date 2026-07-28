@@ -1,0 +1,17 @@
+[package]
+name = "rust_lib_goat_app"
+version = "0.1.0"
+edition = "2021"
+
+# Thin wrapper around the real bridge crate in the goat-rust workspace.
+# The app compiles this cdylib via cargokit; all FFI symbols come from
+# goat-bridge (crate-type includes cdylib). DTO/API changes must originate
+# in goat-rust — see docs/CLIENT-IMPL.md there. Nothing is defined locally.
+[lib]
+# The generated Dart loader (lib/src/rust/frb_generated.dart, stem
+# 'goat_bridge') opens libgoat_bridge.so — the cdylib name must match.
+name = "goat_bridge"
+crate-type = ["cdylib", "staticlib"]
+
+[dependencies]
+goat-bridge = { path = "../../../goat-rust/crates/goat-bridge" }
