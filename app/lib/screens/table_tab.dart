@@ -1,3 +1,4 @@
+import '../career_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -22,38 +23,49 @@ class TableTab extends ConsumerWidget {
         return ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            DataTable(
-              columnSpacing: 16,
-              columns: const [
-                DataColumn(label: Text('#')),
-                DataColumn(label: Text('Club')),
-                DataColumn(label: Text('P')),
-                DataColumn(label: Text('W')),
-                DataColumn(label: Text('D')),
-                DataColumn(label: Text('L')),
-                DataColumn(label: Text('GD')),
-                DataColumn(label: Text('Pts')),
-              ],
-              rows: [
-                for (final r in rows)
-                  DataRow(
-                    color: r.is_player_club
-                        ? WidgetStateProperty.all(
-                            Colors.green.withValues(alpha: 0.15),
-                          )
-                        : null,
-                    cells: [
-                      DataCell(Text('${r.position}')),
-                      DataCell(Text(r.club_name)),
-                      DataCell(Text('${r.played}')),
-                      DataCell(Text('${r.won}')),
-                      DataCell(Text('${r.drawn}')),
-                      DataCell(Text('${r.lost}')),
-                      DataCell(Text('${r.goal_difference}')),
-                      DataCell(Text('${r.points}')),
-                    ],
-                  ),
-              ],
+            CareerBanner(
+              caption: 'LEAGUE',
+              child: Text(
+                'Standings',
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
+            ),
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: DataTable(
+                horizontalMargin: 10,
+                columnSpacing: 16,
+                columns: const [
+                  DataColumn(label: Text('#')),
+                  DataColumn(label: Text('Club')),
+                  DataColumn(label: Text('Pts')),
+                  DataColumn(label: Text('P')),
+                  DataColumn(label: Text('W')),
+                  DataColumn(label: Text('D')),
+                  DataColumn(label: Text('L')),
+                  DataColumn(label: Text('GD')),
+                ],
+                rows: [
+                  for (final r in rows)
+                    DataRow(
+                      color: r.is_player_club
+                          ? WidgetStateProperty.all(
+                              coral.withValues(alpha: 0.15),
+                            )
+                          : null,
+                      cells: [
+                        DataCell(Text('${r.position}')),
+                        DataCell(Text(r.club_name)),
+                        DataCell(Text('${r.points}')),
+                        DataCell(Text('${r.played}')),
+                        DataCell(Text('${r.won}')),
+                        DataCell(Text('${r.drawn}')),
+                        DataCell(Text('${r.lost}')),
+                        DataCell(Text('${r.goal_difference}')),
+                      ],
+                    ),
+                ],
+              ),
             ),
           ],
         );

@@ -28,8 +28,9 @@ abstract class BridgeApi {
   /// bundled asset. Call once at boot, before any match.
   Future<bool> loadBeatLibrary(String json);
 
-  /// Bridge fn: `list_clubs() -> List<ClubDto>`.
-  Future<List<ClubDto>> listClubs();
+  /// Bridge fn: `list_clubs(seed) -> List<ClubDto>`.
+  Future<List<ClubDto>> listClubs(int seed);
+  Future<List<CreationRole>> listRolesForCreation();
 
   /// Bridge fn: `new_game(player_name, position, club_id, seed, lifestyle)`.
   /// `position` is the u8 index 0-7 of ST/W/WM/CAM/CM/DM/FB/CB.
@@ -39,7 +40,7 @@ abstract class BridgeApi {
     int position,
     int clubId,
     int seed,
-    int lifestyle,
+    int lifestyle, {int? primaryRole}
   );
 
   /// Bridge fn: `get_attributes() -> List<AttrDto>`.

@@ -161,17 +161,13 @@ For each screen: **shows** (which DTO fields), **actions** (which bridge fns). F
 names are authoritative in CLIENT-IMPL §4–5.
 
 ### 3.1 Create Player  [NOW]
-- **Shows:** name input, position picker (8-way — one of `PrimaryPosition` ST/W/WM/CAM/
-  CM/DM/FB/CB, sent as its `u8` index 0–7), club list (`list_clubs` → `ClubDto`), seed
-  (optional; Enter = random). **No nationality picker and no lifestyle picker** —
-  nationality is derived from the chosen club's nation inside core, and lifestyle is no
-  longer chosen at creation.
-- **Actions:** `new_game(player_name, position, club_id, seed, lifestyle)` →
-  `GoatGameState`. `club_id` is the stable club index from `list_clubs`. The `lifestyle`
-  arg is ignored (kept for FFI binary compatibility) — pass any value, e.g. `1`.
-- Offer a "re-roll seed" to preview different talent before committing. Note that
-  changing the seed re-rolls the *world* as well as the player's talent — the club list
-  indexes stay stable, but everything generated from the seed differs.
+- Enter a name and pick a position (ST/W/WM/CAM/CM/DM/FB/CB, indices 0–7).
+  Choose one of the 14 IDs from `list_roles_for_creation()` or use automatic selection.
+- Draw a seed and load `list_clubs(seed)`. Re-roll clears the selected club and
+  reloads the list because the seed determines both the world and player talent.
+- Call `new_game(player_name, position, club_id, seed, lifestyle, primary_role)`
+  with the same seed and the chosen club ID. Pass null for automatic role selection.
+  Core derives nationality from the club and ignores the legacy lifestyle argument.
 
 ### 3.2 Player Sheet  [NOW]
 - **Shows:** `get_attributes()` → `AttrDto[]` (current/potential bars per attribute,
@@ -204,9 +200,9 @@ names are authoritative in CLIENT-IMPL §4–5.
     currently **ignored** (always auto-plays). Interactive matches only exist through the
     `start_interactive_match` / `make_beat_choice` flow.
   - ⚠️ **Session lock:** while an interactive session is active, no other mutating bridge
-    calls (`play_round`, `advance_week`, …) are allowed. If the player navigates away
-    mid-match, call `play_round(false)` to auto-resolve the round and close the session
-    (CLIENT-IMPL §7).
+    calls are allowed. Keep the session and history across tabs. Block saving and
+    leaving the career until full time. Allow retry after a rejected choice.
+    Show `outcome_text`, score and flags. A team goal does not identify the scorer.
 
 ### 3.5 League Table  [NOW]
 - **Shows:** `get_table()` → `TableRowDto[]`; highlight the PC's club; mark champions/
@@ -271,8 +267,7 @@ Render these as a guided sequence, not a dump.
 ## 5. Integration gotchas (see CLIENT-IMPL §7 for the full list)
 
 - Singleton state → no concurrent calls; one action in flight at a time.
-- Interactive matches lock the session: no other mutating calls until the match completes;
-  auto-resolve with `play_round(false)` if the player bails out mid-match.
+- Keep the active match open across tabs and block other mutations until full time.
 - Call the season-end functions **in order**; skipping steps corrupts the flow.
 - `last_events` is **transient** — read it immediately after an advance; it's overwritten.
 - Re-derive nothing: potentials, fixtures, history, and background players are recomputed
@@ -290,3 +285,7 @@ Render these as a guided sequence, not a dump.
 - **`docs/DESIGN_BIBLE.md`** — the game's intent and tone.
 - **`crates/goat-tui`** — a working reference renderer in Rust; mirror its flows (it proves
   the same bridge-shaped contract end-to-end).
+
+## Cập nhật thử nghiệm Flame · 06/12/2026
+
+Match → Play interactive hiển thị sơ đồ theo ActiveBeatDto.pitch_zone (0–4 từ khung thành nhà tới khung thành đối phương) và situation. Chấm ở tâm vùng chỉ nơi diễn ra pha. Thiếu vùng thì giữ giao diện chữ. Nút Flutter gửi lựa chọn về Rust. Cần build lại bridge cùng bindings mới.

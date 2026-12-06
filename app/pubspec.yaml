@@ -16,7 +16,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
 # In Windows, build-name is used as the major, minor, and patch parts
 # of the product and file versions while build-number is used as the build suffix.
-version: 1.0.0+1
+version: 1.0.2+3
 
 environment:
   sdk: ^3.12.2
@@ -37,9 +37,10 @@ dependencies:
   flutter_riverpod: ^2.6.1
   path_provider: ^2.1.6
   http: ^1.6.0
-  flutter_rust_bridge: 2.12.0
+  flutter_rust_bridge: 2.9.0
   rust_lib_goat_app:
     path: rust_builder
+  flame: ^1.38.2
 
 dev_dependencies:
   flutter_test:
@@ -60,8 +61,19 @@ flutter:
 
   # Beat library loaded once at boot (guide §1a). Verbatim copy of
   # beats.json from the goat-rust core repo (situations/choices/outcomes).
+  fonts:
+    - family: Nunito
+      fonts:
+        - asset: assets/fonts/nunito.ttf
+    - family: Lilita
+      fonts:
+        - asset: assets/fonts/lilitaone.ttf
+          weight: 400
   assets:
+    - assets/fonts/lilitaone.txt
+    - assets/fonts/nunito.txt
     - assets/beats.json
+    - assets/career/
 
   # To add assets to your application, add an assets section, like this:
   # assets:

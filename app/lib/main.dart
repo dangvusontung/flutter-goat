@@ -1,3 +1,4 @@
+import 'career_theme.dart';
 import 'dart:async' show unawaited;
 
 import 'package:flutter/foundation.dart' show kIsWeb;
@@ -30,14 +31,9 @@ class GoatApp extends StatelessWidget {
     return MaterialApp(
       title: 'GOAT',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF1B5E20),
-          brightness: Brightness.dark,
-        ),
-        useMaterial3: true,
-      ),
-      home: const BootScreen(),
+      theme: careerTheme(),
+      // Native matches generate live situations from the career seed.
+      home: kIsWeb ? const BootScreen() : const MainMenuScreen(),
     );
   }
 }
@@ -70,12 +66,13 @@ class _BootScreenState extends ConsumerState<BootScreen> {
       final json = beatsUrl.isEmpty
           ? await rootBundle.loadString('assets/beats.json')
           : await _readCachedBeats() ??
-              await rootBundle.loadString('assets/beats.json');
+                await rootBundle.loadString('assets/beats.json');
       final ok = await controller.loadBeatLibrary(json);
       if (!ok) {
         // Never ship a broken library: fall back to the bundled asset.
-        await controller
-            .loadBeatLibrary(await rootBundle.loadString('assets/beats.json'));
+        await controller.loadBeatLibrary(
+          await rootBundle.loadString('assets/beats.json'),
+        );
       }
     } catch (_) {
       // Asset missing/unreadable: the bridge's embedded beats still apply.
@@ -154,8 +151,9 @@ Future<void> _checkForBeatUpdate(GameController controller) async {
 void listenForErrors(BuildContext context, WidgetRef ref) {
   ref.listen(gameControllerProvider.select((s) => s.error), (_, error) {
     if (error != null && context.mounted) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(error)));
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(error)));
     }
   });
 }

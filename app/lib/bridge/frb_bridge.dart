@@ -20,8 +20,8 @@ class FrbBridge implements BridgeApi {
   Future<bool> loadBeatLibrary(String json) => frb.loadBeatLibrary(json: json);
 
   @override
-  Future<List<ClubDto>> listClubs() async => [
-        for (final c in await frb.listClubs())
+  Future<List<ClubDto>> listClubs(int seed) async => [
+        for (final c in await frb.listClubs(seed: BigInt.from(seed)))
           ClubDto(
             club_id: c.clubId,
             name: c.name,
@@ -32,14 +32,21 @@ class FrbBridge implements BridgeApi {
       ];
 
   @override
+  Future<List<CreationRole>> listRolesForCreation() async => [
+        for (final r in await frb.listRolesForCreation())
+          (id: r.roleId, name: r.name),
+      ];
+
+  @override
   Future<GoatGameState> newGame(String playerName, int position, int clubId,
-          int seed, int lifestyle) async =>
+          int seed, int lifestyle, {int? primaryRole}) async =>
       _state(await frb.newGame(
         playerName: playerName,
         position: position,
         clubId: clubId,
         seed: BigInt.from(seed),
         lifestyle: lifestyle,
+        primaryRole: primaryRole,
       ));
 
   @override
@@ -304,6 +311,8 @@ class FrbBridge implements BridgeApi {
 
   static ActiveBeatDto _beat(frb.ActiveBeatDto b) => ActiveBeatDto(
         beat_id: b.beatId,
+        pitchZone: b.pitchZone,
+        situation: b.situation,
         setup: b.setup,
         choices: [
           for (final c in b.choices)

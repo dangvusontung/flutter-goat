@@ -244,7 +244,7 @@ class MockBridge implements BridgeApi {
   }
 
   @override
-  Future<List<ClubDto>> listClubs() async => [
+  Future<List<ClubDto>> listClubs(int seed) async => [
         for (final c in _clubs)
           ClubDto(
             club_id: c.id,
@@ -255,9 +255,20 @@ class MockBridge implements BridgeApi {
           ),
       ];
 
+  static const roleNames = [
+    'Centre Back', 'Sweeper', 'Full Back', 'Wing Back', 'Defensive Mid',
+    'Central Mid', 'Box-to-Box', 'Attacking Mid', 'Winger', 'Inside Forward',
+    'Target Forward', 'Pressing Forward', 'Complete Forward', 'Trequartista',
+  ];
+
+  @override
+  Future<List<CreationRole>> listRolesForCreation() async => [
+    for (var i = 0; i < roleNames.length; i++) (id: i, name: roleNames[i]),
+  ];
+
   @override
   Future<GoatGameState> newGame(String playerName, int position, int clubId,
-      int seed, int lifestyle) async {
+      int seed, int lifestyle, {int? primaryRole}) async {
     _seed = seed;
     _rng = _Lcg(seed);
     _generateWorld();
@@ -308,13 +319,12 @@ class MockBridge implements BridgeApi {
           );
         }(),
     ];
-    const roleNames = ['Complete Forward', 'Deep Lying Fwd', 'Defensive Mid'];
-    const keyRole = [0, 0, 2, 1, 1, 2, 2, 2];
+    const keyRole = [12, 8, 8, 7, 5, 4, 2, 0];
     _roles = [
       for (var i = 0; i < roleNames.length; i++)
         () {
           final rating =
-              _rng.range(20, 45) + (keyRole[_position] == i ? 30 : 0);
+              _rng.range(20, 45) + ((primaryRole ?? keyRole[_position]) == i ? 30 : 0);
           return RoleDto(
             name: roleNames[i],
             rating: rating,
@@ -635,7 +645,8 @@ class MockBridge implements BridgeApi {
     final s = _session;
     if (s == null) return null;
     final beat = s.beats[s.index];
-    final tone = beat.choices[choiceIdx.clamp(0, beat.choices.length - 1)].$2;
+    if (choiceIdx < 0 || choiceIdx >= beat.choices.length) return null;
+    final tone = beat.choices[choiceIdx].$2;
     String narrative;
     bool success;
     int delta;

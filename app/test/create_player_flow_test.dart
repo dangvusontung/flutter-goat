@@ -31,12 +31,41 @@ void main() {
     await tester.pumpAndSettle();
 
     // The club list must actually load (this was the stuck spinner).
-    expect(find.byType(DropdownButtonFormField<int>), findsNWidgets(2));
+    expect(find.byType(DropdownButtonFormField<int>), findsNWidgets(3));
     expect(find.text('Begin Career'), findsOneWidget);
 
+    final name = find.byType(TextFormField);
+    expect(tester.widget<TextFormField>(name).controller!.text, isEmpty);
+    await tester.enterText(name, '   ');
+    await tester.ensureVisible(find.text('Begin Career'));
+    await tester.tap(find.text('Begin Career'));
+    await tester.pumpAndSettle();
+    expect(find.text('Enter a player name'), findsOneWidget);
+    await tester.enterText(name, '  Nguyễn Minh  ');
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Begin Career'));
     await tester.tap(find.text('Begin Career'));
     await tester.pumpAndSettle();
 
     expect(find.byType(HomeShell), findsOneWidget);
+    Future<void> press(Finder target) async {
+      await tester.ensureVisible(target);
+      await tester.tap(target);
+      await tester.pumpAndSettle();
+    }
+
+    final front = find.byKey(const ValueKey('player-front'));
+    final back = find.byKey(const ValueKey('player-back'));
+    expect(find.text('Flip card'), findsNothing);
+    await press(front);
+    expect(find.text('Back to card'), findsNothing);
+    for (final section in ['Attributes', 'Roles', 'Profile']) {
+      await press(find.byTooltip('Next detail'));
+      expect(find.text(section), findsOneWidget);
+    }
+    await press(back);
+    expect(front, findsOneWidget);
+    await press(find.text('More'));
+    await press(find.text('Legacy'));
   });
 }

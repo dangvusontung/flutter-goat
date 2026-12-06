@@ -334,6 +334,8 @@ class FamilyDto {
 }
 
 /// One of the 14 outfield roles, sorted by rating (§5.5).
+typedef CreationRole = ({int id, String name});
+
 class RoleDto {
   final String name;
   final int rating; // 0-99
@@ -398,6 +400,8 @@ class MatchResultDto {
 
 /// One live beat in an interactive match session (§5.8).
 class ActiveBeatDto {
+  final int? pitchZone;
+  final String situation;
   final int beat_id; // placeholder (0); the situation is identified by setup
   final String setup; // situation description to render
   final List<BeatChoiceDto> choices; // 2-4 choices
@@ -412,6 +416,8 @@ class ActiveBeatDto {
 
   const ActiveBeatDto({
     required this.beat_id,
+    this.pitchZone,
+    this.situation = "",
     required this.setup,
     required this.choices,
     required this.minute,

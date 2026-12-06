@@ -1,3 +1,4 @@
+import '../career_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -28,8 +29,13 @@ class LegacyTab extends ConsumerWidget {
         return ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            Text('Legacy — ${legacy.reputation_label}',
-                style: Theme.of(context).textTheme.titleLarge),
+            CareerBanner(
+              caption: 'LEGACY',
+              child: Text(
+                legacy.reputation_label,
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
+            ),
             const SizedBox(height: 12),
             for (final a in legacy.axes)
               Padding(
@@ -38,29 +44,37 @@ class LegacyTab extends ConsumerWidget {
                   children: [
                     SizedBox(width: 110, child: Text(a.name)),
                     Expanded(
-                      child:
-                          LinearProgressIndicator(value: a.value / 100, minHeight: 8),
+                      child: LinearProgressIndicator(
+                        value: a.value / 100,
+                        minHeight: 8,
+                      ),
                     ),
                     SizedBox(
                       width: 40,
-                      child:
-                          Text(' ${a.value}', style: Theme.of(context).textTheme.bodySmall),
+                      child: Text(
+                        ' ${a.value}',
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
                     ),
                   ],
                 ),
               ),
             const Divider(height: 32),
             Text('The schools', style: Theme.of(context).textTheme.titleMedium),
-            Text('They disagree. They always will.',
-                style: Theme.of(context).textTheme.bodySmall),
+            Text(
+              'They disagree. They always will.',
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
             const SizedBox(height: 8),
             for (final r in legacy.rankings)
               ListTile(
                 dense: true,
                 title: Text(r.school_name),
                 subtitle: Text(r.school_tagline),
-                trailing: Text('${r.score} · #${r.rank}/${r.total}',
-                    style: Theme.of(context).textTheme.titleMedium),
+                trailing: Text(
+                  '${r.score} · #${r.rank}/${r.total}',
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
               ),
             const Divider(height: 32),
             Text('The cohort', style: Theme.of(context).textTheme.titleMedium),
@@ -70,7 +84,8 @@ class LegacyTab extends ConsumerWidget {
                 dense: true,
                 title: Text(p.is_rival ? '${p.name} ⚔' : p.name),
                 subtitle: Text(
-                    '${p.nationality} · ${p.career_goals}g in ${p.career_matches}'),
+                  '${p.nationality} · ${p.career_goals}g in ${p.career_matches}',
+                ),
                 trailing: Text('avg ${p.avg_output} · ${p.titles} titles'),
               ),
           ],

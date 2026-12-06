@@ -1,5 +1,5 @@
 [package]
-name = "rust_lib_goat_app"
+name = "goat_bridge"
 version = "0.1.0"
 edition = "2021"
 

@@ -103,8 +103,9 @@ class GameController extends Notifier<ControllerState> {
     mutating: false,
   ).then((v) => v ?? false);
 
-  Future<List<ClubDto>> listClubs() =>
-      _run(_bridge.listClubs, mutating: false).then((v) => v ?? const []);
+  Future<List<ClubDto>> listClubs(int seed) => _bridge.listClubs(seed);
+
+  Future<List<CreationRole>> listRolesForCreation() => _bridge.listRolesForCreation();
 
   /// Bridge fn: has_active_game.
   Future<bool> hasActiveGame() =>
@@ -123,9 +124,10 @@ class GameController extends Notifier<ControllerState> {
     int clubId,
     int seed, {
     int lifestyle = 1,
+    int? primaryRole,
   }) async {
     final s = await _run(
-      () => _bridge.newGame(playerName, position, clubId, seed, lifestyle),
+      () => _bridge.newGame(playerName, position, clubId, seed, lifestyle, primaryRole: primaryRole),
     );
     if (s != null) state = state.copyWith(snapshot: s);
   }
@@ -171,7 +173,7 @@ class GameController extends Notifier<ControllerState> {
 
   /// Bridge fn: start_interactive_match. Opens the session lock.
   Future<ActiveBeatDto?> startInteractiveMatch() async {
-    final beat = await _run(_bridge.startInteractiveMatch, mutating: false);
+    final beat = await _run(_bridge.startInteractiveMatch);
     if (beat != null) state = state.copyWith(beatSessionActive: true);
     return beat;
   }
@@ -179,13 +181,13 @@ class GameController extends Notifier<ControllerState> {
   /// Bridge fn: make_beat_choice. The only mutating call allowed while the
   /// session lock is held.
   Future<BeatOutcomeDto?> makeBeatChoice(int choiceIdx) async {
-    if (state.busy) return null;
+    if (state.busy || !state.beatSessionActive || choiceIdx < 0 || choiceIdx > 255) return null;
     state = state.copyWith(busy: true, clearError: true);
     try {
       final outcome = await _bridge.makeBeatChoice(choiceIdx);
       if (outcome == null) {
-        // No active session (already resolved or never started).
-        state = state.copyWith(beatSessionActive: false);
+        // Rust keeps the current beat open for a retry.
+        state = state.copyWith(error: 'Choice unavailable. Try again.');
         return null;
       }
       if (outcome.is_complete) {

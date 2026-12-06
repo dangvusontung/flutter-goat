@@ -1,6 +1,8 @@
+import '../career_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'career_label.dart';
 import '../bridge/dtos.dart';
 import '../state/game_controller.dart';
 import 'season_end_screen.dart';
@@ -29,20 +31,34 @@ class _TrainTabState extends ConsumerState<TrainTab> {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        Text(
-          snap.calendar_week_label,
-          style: Theme.of(context).textTheme.titleLarge,
+        CareerBanner(
+          caption: 'TRAINING GROUND',
+          actionArt: true,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                snap.calendar_week_label,
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
+              if (snap.is_break_week)
+                const CareerLabel(
+                  'rest',
+                  Text('International break — no fixture this week.'),
+                ),
+              for (final f in snap.week_fixtures)
+                Text(
+                  'Fixture: ${f.is_home ? 'vs' : 'at'} ${f.opponent} '
+                  '(str ${f.opp_strength}) · ${f.date}',
+                ),
+              const SizedBox(height: 8),
+              Text(
+                'Energy ${snap.energy} · Training ${snap.week_training_done ? 'done' : 'not done'}',
+              ),
+            ],
+          ),
         ),
-        if (snap.is_break_week)
-          const Text('International break — no fixture this week.'),
-        for (final f in snap.week_fixtures)
-          Text('Fixture: ${f.is_home ? 'vs' : 'at'} ${f.opponent} '
-              '(str ${f.opp_strength}) · ${f.date}'),
-        const SizedBox(height: 8),
-        Text(
-          'Energy ${snap.energy} · Training ${snap.week_training_done ? 'done' : 'not done'}',
-        ),
-        const Divider(height: 32),
+        const SizedBox(height: 6),
         Text('Routine', style: Theme.of(context).textTheme.titleMedium),
         FutureBuilder<List<AttrDto>>(
           future: controller.getAttributes(),
@@ -74,6 +90,7 @@ class _TrainTabState extends ConsumerState<TrainTab> {
         ),
         const SizedBox(height: 8),
         SegmentedButton<int>(
+          showSelectedIcon: false,
           segments: const [
             ButtonSegment(value: 0, label: Text('Light')),
             ButtonSegment(value: 1, label: Text('Normal')),
@@ -92,7 +109,7 @@ class _TrainTabState extends ConsumerState<TrainTab> {
                   _routine.toList()..sort(),
                   _intensity,
                 ),
-          child: const Text('Set routine'),
+          child: const CareerLabel('train', Text('Set routine')),
         ),
         const Divider(height: 32),
         if (snap.season_complete) ...[
@@ -102,7 +119,7 @@ class _TrainTabState extends ConsumerState<TrainTab> {
             onPressed: () => Navigator.of(
               context,
             ).push(MaterialPageRoute(builder: (_) => const SeasonEndScreen())),
-            child: const Text('Begin season end'),
+            child: const CareerLabel('season-end', Text('Begin season end')),
           ),
         ] else ...[
           Row(
