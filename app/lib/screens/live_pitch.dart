@@ -19,18 +19,30 @@ class LivePitch extends StatelessWidget {
     };
     return Column(
       children: [
-        Text('$label   ·   Our attack →'),
+        Text(
+          '$label   ·   Our attack →',
+          style: Theme.of(context).textTheme.bodySmall,
+        ),
+        const SizedBox(height: 4),
         SizedBox(
           height: 112,
           width: 290,
-          child: IgnorePointer(
-            child: GameWidget<_Pitch>.controlled(
-              key: ValueKey((zone, situation)),
-              gameFactory: () => _Pitch(zone, situation == 'defend'),
+          child: Card(
+            margin: EdgeInsets.zero,
+            clipBehavior: Clip.antiAlias,
+            child: Semantics(
+              image: true,
+              label: 'Pitch zone ${zone + 1} of 5 from left to right',
+              child: IgnorePointer(
+                child: GameWidget<_Pitch>.controlled(
+                  key: ValueKey((zone, situation)),
+                  gameFactory: () => _Pitch(zone, situation == 'defend'),
+                ),
+              ),
             ),
           ),
         ),
-        const SizedBox(height: 6),
+        const SizedBox(height: 8),
       ],
     );
   }

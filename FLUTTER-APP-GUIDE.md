@@ -161,10 +161,8 @@ For each screen: **shows** (which DTO fields), **actions** (which bridge fns). F
 names are authoritative in CLIENT-IMPL §4–5.
 
 ### 3.1 Create Player  [NOW]
-- Enter a name and pick a position (ST/W/WM/CAM/CM/DM/FB/CB, indices 0–7).
-  Choose one of the 14 IDs from `list_roles_for_creation()` or use automatic selection.
-- Draw a seed and load `list_clubs(seed)`. Re-roll clears the selected club and
-  reloads the list because the seed determines both the world and player talent.
+- Enter a name on the first screen. On the second screen, tap a position on the pitch, pick a preferred foot and choose a primary role or Automatic. Preferred foot stays in the form because the creation API has no foot parameter.
+- On the last screen, choose a league and one of its clubs. The form draws one internal seed and loads `list_clubs(seed)` once per setup.
 - Call `new_game(player_name, position, club_id, seed, lifestyle, primary_role)`
   with the same seed and the chosen club ID. Pass null for automatic role selection.
   Core derives nationality from the club and ignores the legacy lifestyle argument.
@@ -215,7 +213,7 @@ names are authoritative in CLIENT-IMPL §4–5.
 4. Contract/transfer step (`get_transfer_offers` → `TransferOfferDto[]`,
    `accept_transfer`, `agitate_for_transfer`).
 5. `start_next_season()`. Wage collected. Then a new season begins.
-Render these as a guided sequence, not a dump.
+Render these as a guided sequence. Load awards, rankings and offers before presenting their respective steps. The contract step continues after the player accepts an offer, chooses to stay, or receives no offers. A retiring player can return to the final verdict without starting another season.
 
 ### 3.7 Legacy / Pantheon  [NOW]
 - **Shows:** `get_legacy()` → `LegacyDto` (the 7+1 axes + the schools' rankings). Present

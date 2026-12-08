@@ -7,14 +7,15 @@ import 'package:goat_app/src/rust/frb_generated.dart';
 
 final _libPath =
     Platform.environment['GOAT_BRIDGE_LIB'] ??
-    '../../goat-rust/target/debug/libgoat_bridge.so';
+    'rust/target/debug/libgoat_bridge.so';
 
 void main() {
   setUpAll(() async {
     expect(
       File(_libPath).existsSync(),
       isTrue,
-      reason: 'run `cargo build -p goat-bridge` in the goat-rust repo first',
+      reason:
+          'run `cargo build --manifest-path rust/Cargo.toml` from app/ first',
     );
     await RustLib.init(externalLibrary: ExternalLibrary.open(_libPath));
   });

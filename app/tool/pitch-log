@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# Stream private preview diagnostics from a connected Android device.
+set -euo pipefail
+device=()
+if [[ $# -gt 0 ]]; then device=(-s "$1"); fi
+exec adb "${device[@]}" shell -T run-as com.example.goat_app.preview tail -n +1 -F files/pitch-play.jsonl

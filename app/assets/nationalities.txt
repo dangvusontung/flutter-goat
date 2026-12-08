@@ -1,0 +1,1 @@
+../../../goat-mobile-core/crates/goat-world/src/nationalities.txt

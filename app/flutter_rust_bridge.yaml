@@ -1,3 +1,3 @@
 rust_input: crate::api
-rust_root: ../../goat-rust/crates/goat-bridge
+rust_root: ../../goat-mobile-core/crates/goat-bridge
 dart_output: lib/src/rust

@@ -14,4 +14,4 @@ name = "goat_bridge"
 crate-type = ["cdylib", "staticlib"]
 
 [dependencies]
-goat-bridge = { path = "../../../goat-rust/crates/goat-bridge" }
+goat-bridge = { path = "../../../goat-mobile-core/crates/goat-bridge" }

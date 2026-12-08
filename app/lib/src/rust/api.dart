@@ -35,20 +35,42 @@ Future<List<ClubDto>> listClubs({required BigInt seed}) =>
 /// `frb_generated.rs` signature — it is now ignored. Lifestyle is derived (bible
 /// §8.5/§8.6) from training intensity, dev investment and sponsor choices over the
 /// career; read it back via the `lifestyle` field on `GoatGameState`.
-Future<GoatGameState> newGame(
-        {required String playerName,
-        required int position,
-        required int clubId,
-        required BigInt seed,
-        required int lifestyle,
-        int? primaryRole}) =>
-    RustLib.instance.api.crateApiNewGame(
-        playerName: playerName,
-        position: position,
-        clubId: clubId,
-        seed: seed,
-        lifestyle: lifestyle,
-        primaryRole: primaryRole);
+Future<GoatGameState> newGame({
+  required String playerName,
+  required int position,
+  required int clubId,
+  required BigInt seed,
+  required int lifestyle,
+  int? primaryRole,
+}) => RustLib.instance.api.crateApiNewGame(
+  playerName: playerName,
+  position: position,
+  clubId: clubId,
+  seed: seed,
+  lifestyle: lifestyle,
+  primaryRole: primaryRole,
+);
+
+Future<List<String>> listNationalities() =>
+    RustLib.instance.api.crateApiListNationalities();
+
+Future<GoatGameState> newGameWithNationality({
+  required String playerName,
+  required int position,
+  required int clubId,
+  required BigInt seed,
+  required int lifestyle,
+  int? primaryRole,
+  String? nationality,
+}) => RustLib.instance.api.crateApiNewGameWithNationality(
+  playerName: playerName,
+  position: position,
+  clubId: clubId,
+  seed: seed,
+  lifestyle: lifestyle,
+  primaryRole: primaryRole,
+  nationality: nationality,
+);
 
 /// Advance one training week. Returns updated state.
 Future<GoatGameState> advanceWeek() =>
@@ -68,10 +90,13 @@ Future<GoatGameState> advanceWeeks({required int n}) =>
     RustLib.instance.api.crateApiAdvanceWeeks(n: n);
 
 /// Set weekly training routine. `attr_ids` are AttrId discriminants (0..29).
-Future<GoatGameState> setRoutine(
-        {required List<int> attrIds, required int intensity}) =>
-    RustLib.instance.api
-        .crateApiSetRoutine(attrIds: attrIds, intensity: intensity);
+Future<GoatGameState> setRoutine({
+  required List<int> attrIds,
+  required int intensity,
+}) => RustLib.instance.api.crateApiSetRoutine(
+  attrIds: attrIds,
+  intensity: intensity,
+);
 
 /// Set the development-investment level (0..=3).
 Future<GoatGameState> setDevInvestment({required int level}) =>
@@ -84,8 +109,9 @@ Future<GoatGameState> investInBusiness({required PlatformInt64 amount}) =>
 /// Settle the season's economy (wage/bonus plus business swing), called at
 /// season end. `season_bonus` is computed by the caller from the season's
 /// outcome.
-Future<GoatGameState> settleSeasonEconomy(
-        {required PlatformInt64 seasonBonus}) =>
+Future<GoatGameState> settleSeasonEconomy({
+  required PlatformInt64 seasonBonus,
+}) =>
     RustLib.instance.api.crateApiSettleSeasonEconomy(seasonBonus: seasonBonus);
 
 /// Set marketability (0–100) — gates which sponsor tiers are reachable.
@@ -97,9 +123,10 @@ Future<GoatGameState> signSponsor({required int tier}) =>
     RustLib.instance.api.crateApiSignSponsor(tier: tier);
 
 /// Apply a life event to one relationship thread (0..=2) with the given delta.
-Future<GoatGameState> applyLifeEvent(
-        {required int thread, required int delta}) =>
-    RustLib.instance.api.crateApiApplyLifeEvent(thread: thread, delta: delta);
+Future<GoatGameState> applyLifeEvent({
+  required int thread,
+  required int delta,
+}) => RustLib.instance.api.crateApiApplyLifeEvent(thread: thread, delta: delta);
 
 /// Respond to a media flashpoint; `contrite` picks the tone (Character impact
 /// lives in the reducer).
@@ -136,9 +163,9 @@ Future<List<SchoolVerdictDto>> getFinalVerdict() =>
     RustLib.instance.api.crateApiGetFinalVerdict();
 
 /// Auto-play or skip the current season round.
-Future<(GoatGameState, MatchResultDto)> playRound(
-        {required bool interactive}) =>
-    RustLib.instance.api.crateApiPlayRound(interactive: interactive);
+Future<(GoatGameState, MatchResultDto)> playRound({
+  required bool interactive,
+}) => RustLib.instance.api.crateApiPlayRound(interactive: interactive);
 
 /// Get every fixture for the player's club across the full season, not just
 /// the current calendar week. Fixture generation is deterministic and pure
@@ -177,12 +204,15 @@ Future<GoatGameState> startNextSeason() =>
     RustLib.instance.api.crateApiStartNextSeason();
 
 /// Accept a transfer offer identified by club_id.
-Future<GoatGameState> acceptTransfer(
-        {required int clubId,
-        required PlatformInt64 wage,
-        required int length}) =>
-    RustLib.instance.api
-        .crateApiAcceptTransfer(clubId: clubId, wage: wage, length: length);
+Future<GoatGameState> acceptTransfer({
+  required int clubId,
+  required PlatformInt64 wage,
+  required int length,
+}) => RustLib.instance.api.crateApiAcceptTransfer(
+  clubId: clubId,
+  wage: wage,
+  length: length,
+);
 
 /// Agitate for a transfer (advance power ladder, burn rep).
 Future<GoatGameState> agitateForTransfer() =>
@@ -224,20 +254,21 @@ Future<BeatOutcomeDto?> makeBeatChoice({required int choiceIdx}) =>
 
 /// Replay at most 60 ticks and their decisions. Keeping the short command list
 /// in the route avoids global session state and stale cross-route commands.
-TrialView trialMatch(
-        {required int seed,
-        required bool short,
-        required bool deep,
-        required bool bench,
-        required int pressure,
-        required List<int> commands}) =>
-    RustLib.instance.api.crateApiTrialMatch(
-        seed: seed,
-        short: short,
-        deep: deep,
-        bench: bench,
-        pressure: pressure,
-        commands: commands);
+TrialView trialMatch({
+  required int seed,
+  required bool short,
+  required bool deep,
+  required bool bench,
+  required int pressure,
+  required List<int> commands,
+}) => RustLib.instance.api.crateApiTrialMatch(
+  seed: seed,
+  short: short,
+  deep: deep,
+  bench: bench,
+  pressure: pressure,
+  commands: commands,
+);
 
 TrialView trialContract({required int branch}) =>
     RustLib.instance.api.crateApiTrialContract(branch: branch);
@@ -898,10 +929,7 @@ class LegacyAxisDto {
   final String name;
   final int value;
 
-  const LegacyAxisDto({
-    required this.name,
-    required this.value,
-  });
+  const LegacyAxisDto({required this.name, required this.value});
 
   @override
   int get hashCode => name.hashCode ^ value.hashCode;

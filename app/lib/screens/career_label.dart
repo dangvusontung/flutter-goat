@@ -17,7 +17,9 @@ class CareerLabel extends StatelessWidget {
             'assets/career/tab_player.png',
             width: 32,
             height: 24,
-            color: DefaultTextStyle.of(context).style.color,
+            color:
+                IconTheme.of(context).color ??
+                DefaultTextStyle.of(context).style.color,
             excludeFromSemantics: true,
           )
         else

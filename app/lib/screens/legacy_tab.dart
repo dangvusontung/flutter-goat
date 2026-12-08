@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../bridge/dtos.dart';
 import '../state/game_controller.dart';
+import 'career_result_rows.dart';
 
 /// Legacy / Pantheon (guide §3.7): the 8 axes, the schools' (disagreeing)
 /// rankings, and the peer cohort. The schools are presented disagreeing —
@@ -36,29 +37,7 @@ class LegacyTab extends ConsumerWidget {
                 style: Theme.of(context).textTheme.titleLarge,
               ),
             ),
-            const SizedBox(height: 12),
-            for (final a in legacy.axes)
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 4),
-                child: Row(
-                  children: [
-                    SizedBox(width: 110, child: Text(a.name)),
-                    Expanded(
-                      child: LinearProgressIndicator(
-                        value: a.value / 100,
-                        minHeight: 8,
-                      ),
-                    ),
-                    SizedBox(
-                      width: 40,
-                      child: Text(
-                        ' ${a.value}',
-                        style: Theme.of(context).textTheme.bodySmall,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+            LegacyAxes(legacy.axes),
             const Divider(height: 32),
             Text('The schools', style: Theme.of(context).textTheme.titleMedium),
             Text(
@@ -67,26 +46,20 @@ class LegacyTab extends ConsumerWidget {
             ),
             const SizedBox(height: 8),
             for (final r in legacy.rankings)
-              ListTile(
-                dense: true,
-                title: Text(r.school_name),
-                subtitle: Text(r.school_tagline),
-                trailing: Text(
-                  '${r.score} · #${r.rank}/${r.total}',
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
+              CareerResultRow(
+                title: r.school_name,
+                detail: r.school_tagline,
+                result: '${r.score} · #${r.rank}/${r.total}',
               ),
             const Divider(height: 32),
             Text('The cohort', style: Theme.of(context).textTheme.titleMedium),
             const SizedBox(height: 8),
             for (final p in peers)
-              ListTile(
-                dense: true,
-                title: Text(p.is_rival ? '${p.name} ⚔' : p.name),
-                subtitle: Text(
-                  '${p.nationality} · ${p.career_goals}g in ${p.career_matches}',
-                ),
-                trailing: Text('avg ${p.avg_output} · ${p.titles} titles'),
+              CareerResultRow(
+                title: p.is_rival ? '${p.name} ⚔' : p.name,
+                detail:
+                    '${p.nationality} · ${p.career_goals}g in ${p.career_matches}',
+                result: 'avg ${p.avg_output} · ${p.titles} titles',
               ),
           ],
         );

@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:flutter/services.dart';
 
 import 'bridge_api.dart';
 import 'dtos.dart';
@@ -23,6 +24,10 @@ class MockBridge implements BridgeApi {
   List<List<(int, int)>> _rounds = const []; // round-robin pairings per round
 
   // Player
+  String _nationality = '';
+  @override
+  Future<List<String>> listNationalities() async => const LineSplitter().convert(await rootBundle.loadString('assets/nationalities.txt'));
+
   String _playerName = '';
   int _position = 0;
   int _clubId = 0;
@@ -101,7 +106,7 @@ class MockBridge implements BridgeApi {
         position: _position,
         club_name: _clubs[_clubId].name,
         div_name: 'Premier Division',
-        nationality: _clubs[_clubId].nation,
+        nationality: _nationality,
         season_number: _seasonNumber,
         season_round: _seasonRounds,
         rounds_per_season: _rounds.length,
@@ -268,13 +273,14 @@ class MockBridge implements BridgeApi {
 
   @override
   Future<GoatGameState> newGame(String playerName, int position, int clubId,
-      int seed, int lifestyle, {int? primaryRole}) async {
+      int seed, int lifestyle, {int? primaryRole, String? nationality}) async {
     _seed = seed;
     _rng = _Lcg(seed);
     _generateWorld();
     _playerName = playerName;
     _position = position.clamp(0, 7);
     _clubId = clubId;
+    _nationality = nationality ?? _clubs[_clubId].nation;
     _age = 17;
     _seasonNumber = 1;
     _weekIndex = 0;
@@ -930,6 +936,7 @@ class MockBridge implements BridgeApi {
         },
         'player': {
           'name': _playerName,
+          'nationality': _nationality,
           'position': _position,
           'club_id': _clubId,
           'age': _age,
@@ -996,6 +1003,7 @@ class MockBridge implements BridgeApi {
       _playerName = p['name'] as String;
       _position = p['position'] as int;
       _clubId = p['club_id'] as int;
+      _nationality = p['nationality'] as String? ?? _clubs[_clubId].nation;
       _age = p['age'] as int;
       _energy = p['energy'] as int;
       _form = p['form'] as int;

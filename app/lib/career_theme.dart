@@ -5,6 +5,17 @@ const coral = Color(0xffff906e);
 const panel = Color(0xff27223e);
 const line = Color(0xff54496c);
 
+/// Semantic colours shared by career screens and docs/design/tokens.json.
+abstract final class CareerPalette {
+  static const lavender = Color(0xffc6b3ff);
+  static const gold = Color(0xffffdc9d);
+  static const rating = Color(0xffffdb9f);
+  static const energy = Color(0xffffdc72);
+  static const form = Color(0xff88ead5);
+  static const muted = Color(0xffdacdf7);
+  static const selected = Color(0xff703c42);
+}
+
 ThemeData careerTheme() {
   final scheme =
       ColorScheme.fromSeed(
@@ -17,7 +28,7 @@ ThemeData careerTheme() {
         surfaceContainer: panel,
         surfaceContainerLow: panel,
         outlineVariant: line,
-        secondary: const Color(0xffc6b3ff),
+        secondary: CareerPalette.lavender,
       );
   final shape = const BeveledRectangleBorder(
     borderRadius: BorderRadius.only(
@@ -31,7 +42,7 @@ ThemeData careerTheme() {
     chipTheme: base.chipTheme.copyWith(
       shape: shape,
       backgroundColor: panel,
-      selectedColor: const Color(0xff703c42),
+      selectedColor: CareerPalette.selected,
       checkmarkColor: coral,
     ),
     progressIndicatorTheme: const ProgressIndicatorThemeData(
@@ -80,7 +91,7 @@ ThemeData careerTheme() {
     ),
     tabBarTheme: const TabBarThemeData(
       labelColor: ink,
-      unselectedLabelColor: Color(0xffd4cde5),
+      unselectedLabelColor: CareerPalette.muted,
       indicatorSize: TabBarIndicatorSize.tab,
       indicator: ShapeDecoration(
         color: coral,

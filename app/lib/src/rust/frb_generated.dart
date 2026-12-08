@@ -33,12 +33,8 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
 
   /// Initialize flutter_rust_bridge in mock mode.
   /// No libraries for FFI are loaded.
-  static void initMock({
-    required RustLibApi api,
-  }) {
-    instance.initMockImpl(
-      api: api,
-    );
+  static void initMock({required RustLibApi api}) {
+    instance.initMockImpl(api: api);
   }
 
   /// Dispose flutter_rust_bridge
@@ -66,19 +62,23 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
   String get codegenVersion => '2.9.0';
 
   @override
-  int get rustContentHash => -335505503;
+  int get rustContentHash => -423067064;
 
   static const kDefaultExternalLibraryLoaderConfig =
       ExternalLibraryLoaderConfig(
-    stem: 'goat_bridge',
-    ioDirectory: '../crates/goat-bridge/target/release/',
-    webPrefix: 'pkg/',
-  );
+        stem: 'goat_bridge',
+        ioDirectory:
+            '../../goat-mobile-core/crates/goat-bridge/target/release/',
+        webPrefix: 'pkg/',
+      );
 }
 
 abstract class RustLibApi extends BaseApi {
-  Future<GoatGameState> crateApiAcceptTransfer(
-      {required int clubId, required PlatformInt64 wage, required int length});
+  Future<GoatGameState> crateApiAcceptTransfer({
+    required int clubId,
+    required PlatformInt64 wage,
+    required int length,
+  });
 
   Future<GoatGameState> crateApiAdvanceWeek();
 
@@ -86,8 +86,10 @@ abstract class RustLibApi extends BaseApi {
 
   Future<GoatGameState> crateApiAgitateForTransfer();
 
-  Future<GoatGameState> crateApiApplyLifeEvent(
-      {required int thread, required int delta});
+  Future<GoatGameState> crateApiApplyLifeEvent({
+    required int thread,
+    required int delta,
+  });
 
   Future<GoatGameState> crateApiApplySeasonEnd();
 
@@ -123,10 +125,13 @@ abstract class RustLibApi extends BaseApi {
 
   Future<bool> crateApiHasActiveGame();
 
-  Future<GoatGameState> crateApiInvestInBusiness(
-      {required PlatformInt64 amount});
+  Future<GoatGameState> crateApiInvestInBusiness({
+    required PlatformInt64 amount,
+  });
 
   Future<List<ClubDto>> crateApiListClubs({required BigInt seed});
+
+  Future<List<String>> crateApiListNationalities();
 
   Future<List<CreationRoleDto>> crateApiListRolesForCreation();
 
@@ -136,18 +141,30 @@ abstract class RustLibApi extends BaseApi {
 
   Future<BeatOutcomeDto?> crateApiMakeBeatChoice({required int choiceIdx});
 
-  Future<GoatGameState> crateApiNewGame(
-      {required String playerName,
-      required int position,
-      required int clubId,
-      required BigInt seed,
-      required int lifestyle,
-      int? primaryRole});
+  Future<GoatGameState> crateApiNewGame({
+    required String playerName,
+    required int position,
+    required int clubId,
+    required BigInt seed,
+    required int lifestyle,
+    int? primaryRole,
+  });
+
+  Future<GoatGameState> crateApiNewGameWithNationality({
+    required String playerName,
+    required int position,
+    required int clubId,
+    required BigInt seed,
+    required int lifestyle,
+    int? primaryRole,
+    String? nationality,
+  });
 
   Future<String> crateApiPitchRequest({required String command});
 
-  Future<(GoatGameState, MatchResultDto)> crateApiPlayRound(
-      {required bool interactive});
+  Future<(GoatGameState, MatchResultDto)> crateApiPlayRound({
+    required bool interactive,
+  });
 
   Future<GoatGameState> crateApiRespondToMedia({required bool contrite});
 
@@ -159,11 +176,14 @@ abstract class RustLibApi extends BaseApi {
 
   Future<GoatGameState> crateApiSetMarketability({required int value});
 
-  Future<GoatGameState> crateApiSetRoutine(
-      {required List<int> attrIds, required int intensity});
+  Future<GoatGameState> crateApiSetRoutine({
+    required List<int> attrIds,
+    required int intensity,
+  });
 
-  Future<GoatGameState> crateApiSettleSeasonEconomy(
-      {required PlatformInt64 seasonBonus});
+  Future<GoatGameState> crateApiSettleSeasonEconomy({
+    required PlatformInt64 seasonBonus,
+  });
 
   Future<bool> crateApiShouldRetire();
 
@@ -175,13 +195,14 @@ abstract class RustLibApi extends BaseApi {
 
   TrialView crateApiTrialContract({required int branch});
 
-  TrialView crateApiTrialMatch(
-      {required int seed,
-      required bool short,
-      required bool deep,
-      required bool bench,
-      required int pressure,
-      required List<int> commands});
+  TrialView crateApiTrialMatch({
+    required int seed,
+    required bool short,
+    required bool deep,
+    required bool bench,
+    required int pressure,
+    required List<int> commands,
+  });
 }
 
 class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
@@ -193,920 +214,1184 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   });
 
   @override
-  Future<GoatGameState> crateApiAcceptTransfer(
-      {required int clubId, required PlatformInt64 wage, required int length}) {
-    return handler.executeNormal(NormalTask(
-      callFfi: (port_) {
-        final serializer = SseSerializer(generalizedFrbRustBinding);
-        sse_encode_u_32(clubId, serializer);
-        sse_encode_i_64(wage, serializer);
-        sse_encode_u_32(length, serializer);
-        pdeCallFfi(generalizedFrbRustBinding, serializer,
-            funcId: 1, port: port_);
-      },
-      codec: SseCodec(
-        decodeSuccessData: sse_decode_goat_game_state,
-        decodeErrorData: null,
+  Future<GoatGameState> crateApiAcceptTransfer({
+    required int clubId,
+    required PlatformInt64 wage,
+    required int length,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_u_32(clubId, serializer);
+          sse_encode_i_64(wage, serializer);
+          sse_encode_u_32(length, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 1,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_goat_game_state,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiAcceptTransferConstMeta,
+        argValues: [clubId, wage, length],
+        apiImpl: this,
       ),
-      constMeta: kCrateApiAcceptTransferConstMeta,
-      argValues: [clubId, wage, length],
-      apiImpl: this,
-    ));
+    );
   }
 
   TaskConstMeta get kCrateApiAcceptTransferConstMeta => const TaskConstMeta(
-        debugName: "accept_transfer",
-        argNames: ["clubId", "wage", "length"],
-      );
+    debugName: "accept_transfer",
+    argNames: ["clubId", "wage", "length"],
+  );
 
   @override
   Future<GoatGameState> crateApiAdvanceWeek() {
-    return handler.executeNormal(NormalTask(
-      callFfi: (port_) {
-        final serializer = SseSerializer(generalizedFrbRustBinding);
-        pdeCallFfi(generalizedFrbRustBinding, serializer,
-            funcId: 2, port: port_);
-      },
-      codec: SseCodec(
-        decodeSuccessData: sse_decode_goat_game_state,
-        decodeErrorData: null,
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 2,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_goat_game_state,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiAdvanceWeekConstMeta,
+        argValues: [],
+        apiImpl: this,
       ),
-      constMeta: kCrateApiAdvanceWeekConstMeta,
-      argValues: [],
-      apiImpl: this,
-    ));
+    );
   }
 
-  TaskConstMeta get kCrateApiAdvanceWeekConstMeta => const TaskConstMeta(
-        debugName: "advance_week",
-        argNames: [],
-      );
+  TaskConstMeta get kCrateApiAdvanceWeekConstMeta =>
+      const TaskConstMeta(debugName: "advance_week", argNames: []);
 
   @override
   Future<GoatGameState> crateApiAdvanceWeeks({required int n}) {
-    return handler.executeNormal(NormalTask(
-      callFfi: (port_) {
-        final serializer = SseSerializer(generalizedFrbRustBinding);
-        sse_encode_u_32(n, serializer);
-        pdeCallFfi(generalizedFrbRustBinding, serializer,
-            funcId: 3, port: port_);
-      },
-      codec: SseCodec(
-        decodeSuccessData: sse_decode_goat_game_state,
-        decodeErrorData: null,
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_u_32(n, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 3,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_goat_game_state,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiAdvanceWeeksConstMeta,
+        argValues: [n],
+        apiImpl: this,
       ),
-      constMeta: kCrateApiAdvanceWeeksConstMeta,
-      argValues: [n],
-      apiImpl: this,
-    ));
+    );
   }
 
-  TaskConstMeta get kCrateApiAdvanceWeeksConstMeta => const TaskConstMeta(
-        debugName: "advance_weeks",
-        argNames: ["n"],
-      );
+  TaskConstMeta get kCrateApiAdvanceWeeksConstMeta =>
+      const TaskConstMeta(debugName: "advance_weeks", argNames: ["n"]);
 
   @override
   Future<GoatGameState> crateApiAgitateForTransfer() {
-    return handler.executeNormal(NormalTask(
-      callFfi: (port_) {
-        final serializer = SseSerializer(generalizedFrbRustBinding);
-        pdeCallFfi(generalizedFrbRustBinding, serializer,
-            funcId: 4, port: port_);
-      },
-      codec: SseCodec(
-        decodeSuccessData: sse_decode_goat_game_state,
-        decodeErrorData: null,
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 4,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_goat_game_state,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiAgitateForTransferConstMeta,
+        argValues: [],
+        apiImpl: this,
       ),
-      constMeta: kCrateApiAgitateForTransferConstMeta,
-      argValues: [],
-      apiImpl: this,
-    ));
+    );
   }
 
-  TaskConstMeta get kCrateApiAgitateForTransferConstMeta => const TaskConstMeta(
-        debugName: "agitate_for_transfer",
-        argNames: [],
-      );
+  TaskConstMeta get kCrateApiAgitateForTransferConstMeta =>
+      const TaskConstMeta(debugName: "agitate_for_transfer", argNames: []);
 
   @override
-  Future<GoatGameState> crateApiApplyLifeEvent(
-      {required int thread, required int delta}) {
-    return handler.executeNormal(NormalTask(
-      callFfi: (port_) {
-        final serializer = SseSerializer(generalizedFrbRustBinding);
-        sse_encode_u_8(thread, serializer);
-        sse_encode_i_32(delta, serializer);
-        pdeCallFfi(generalizedFrbRustBinding, serializer,
-            funcId: 5, port: port_);
-      },
-      codec: SseCodec(
-        decodeSuccessData: sse_decode_goat_game_state,
-        decodeErrorData: null,
+  Future<GoatGameState> crateApiApplyLifeEvent({
+    required int thread,
+    required int delta,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_u_8(thread, serializer);
+          sse_encode_i_32(delta, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 5,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_goat_game_state,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiApplyLifeEventConstMeta,
+        argValues: [thread, delta],
+        apiImpl: this,
       ),
-      constMeta: kCrateApiApplyLifeEventConstMeta,
-      argValues: [thread, delta],
-      apiImpl: this,
-    ));
+    );
   }
 
   TaskConstMeta get kCrateApiApplyLifeEventConstMeta => const TaskConstMeta(
-        debugName: "apply_life_event",
-        argNames: ["thread", "delta"],
-      );
+    debugName: "apply_life_event",
+    argNames: ["thread", "delta"],
+  );
 
   @override
   Future<GoatGameState> crateApiApplySeasonEnd() {
-    return handler.executeNormal(NormalTask(
-      callFfi: (port_) {
-        final serializer = SseSerializer(generalizedFrbRustBinding);
-        pdeCallFfi(generalizedFrbRustBinding, serializer,
-            funcId: 6, port: port_);
-      },
-      codec: SseCodec(
-        decodeSuccessData: sse_decode_goat_game_state,
-        decodeErrorData: null,
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 6,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_goat_game_state,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiApplySeasonEndConstMeta,
+        argValues: [],
+        apiImpl: this,
       ),
-      constMeta: kCrateApiApplySeasonEndConstMeta,
-      argValues: [],
-      apiImpl: this,
-    ));
+    );
   }
 
-  TaskConstMeta get kCrateApiApplySeasonEndConstMeta => const TaskConstMeta(
-        debugName: "apply_season_end",
-        argNames: [],
-      );
+  TaskConstMeta get kCrateApiApplySeasonEndConstMeta =>
+      const TaskConstMeta(debugName: "apply_season_end", argNames: []);
 
   @override
   Future<List<AttrDto>> crateApiGetAttributes() {
-    return handler.executeNormal(NormalTask(
-      callFfi: (port_) {
-        final serializer = SseSerializer(generalizedFrbRustBinding);
-        pdeCallFfi(generalizedFrbRustBinding, serializer,
-            funcId: 7, port: port_);
-      },
-      codec: SseCodec(
-        decodeSuccessData: sse_decode_list_attr_dto,
-        decodeErrorData: null,
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 7,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_list_attr_dto,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiGetAttributesConstMeta,
+        argValues: [],
+        apiImpl: this,
       ),
-      constMeta: kCrateApiGetAttributesConstMeta,
-      argValues: [],
-      apiImpl: this,
-    ));
+    );
   }
 
-  TaskConstMeta get kCrateApiGetAttributesConstMeta => const TaskConstMeta(
-        debugName: "get_attributes",
-        argNames: [],
-      );
+  TaskConstMeta get kCrateApiGetAttributesConstMeta =>
+      const TaskConstMeta(debugName: "get_attributes", argNames: []);
 
   @override
   Future<FamilyDto> crateApiGetFamilies() {
-    return handler.executeNormal(NormalTask(
-      callFfi: (port_) {
-        final serializer = SseSerializer(generalizedFrbRustBinding);
-        pdeCallFfi(generalizedFrbRustBinding, serializer,
-            funcId: 8, port: port_);
-      },
-      codec: SseCodec(
-        decodeSuccessData: sse_decode_family_dto,
-        decodeErrorData: null,
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 8,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_family_dto,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiGetFamiliesConstMeta,
+        argValues: [],
+        apiImpl: this,
       ),
-      constMeta: kCrateApiGetFamiliesConstMeta,
-      argValues: [],
-      apiImpl: this,
-    ));
+    );
   }
 
-  TaskConstMeta get kCrateApiGetFamiliesConstMeta => const TaskConstMeta(
-        debugName: "get_families",
-        argNames: [],
-      );
+  TaskConstMeta get kCrateApiGetFamiliesConstMeta =>
+      const TaskConstMeta(debugName: "get_families", argNames: []);
 
   @override
   Future<List<SchoolVerdictDto>> crateApiGetFinalVerdict() {
-    return handler.executeNormal(NormalTask(
-      callFfi: (port_) {
-        final serializer = SseSerializer(generalizedFrbRustBinding);
-        pdeCallFfi(generalizedFrbRustBinding, serializer,
-            funcId: 9, port: port_);
-      },
-      codec: SseCodec(
-        decodeSuccessData: sse_decode_list_school_verdict_dto,
-        decodeErrorData: null,
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 9,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_list_school_verdict_dto,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiGetFinalVerdictConstMeta,
+        argValues: [],
+        apiImpl: this,
       ),
-      constMeta: kCrateApiGetFinalVerdictConstMeta,
-      argValues: [],
-      apiImpl: this,
-    ));
+    );
   }
 
-  TaskConstMeta get kCrateApiGetFinalVerdictConstMeta => const TaskConstMeta(
-        debugName: "get_final_verdict",
-        argNames: [],
-      );
+  TaskConstMeta get kCrateApiGetFinalVerdictConstMeta =>
+      const TaskConstMeta(debugName: "get_final_verdict", argNames: []);
 
   @override
   Future<List<WeekFixtureDto>> crateApiGetFullSeasonFixtures() {
-    return handler.executeNormal(NormalTask(
-      callFfi: (port_) {
-        final serializer = SseSerializer(generalizedFrbRustBinding);
-        pdeCallFfi(generalizedFrbRustBinding, serializer,
-            funcId: 10, port: port_);
-      },
-      codec: SseCodec(
-        decodeSuccessData: sse_decode_list_week_fixture_dto,
-        decodeErrorData: null,
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 10,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_list_week_fixture_dto,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiGetFullSeasonFixturesConstMeta,
+        argValues: [],
+        apiImpl: this,
       ),
-      constMeta: kCrateApiGetFullSeasonFixturesConstMeta,
-      argValues: [],
-      apiImpl: this,
-    ));
+    );
   }
 
   TaskConstMeta get kCrateApiGetFullSeasonFixturesConstMeta =>
-      const TaskConstMeta(
-        debugName: "get_full_season_fixtures",
-        argNames: [],
-      );
+      const TaskConstMeta(debugName: "get_full_season_fixtures", argNames: []);
 
   @override
   Future<LegacyDto> crateApiGetLegacy() {
-    return handler.executeNormal(NormalTask(
-      callFfi: (port_) {
-        final serializer = SseSerializer(generalizedFrbRustBinding);
-        pdeCallFfi(generalizedFrbRustBinding, serializer,
-            funcId: 11, port: port_);
-      },
-      codec: SseCodec(
-        decodeSuccessData: sse_decode_legacy_dto,
-        decodeErrorData: null,
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 11,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_legacy_dto,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiGetLegacyConstMeta,
+        argValues: [],
+        apiImpl: this,
       ),
-      constMeta: kCrateApiGetLegacyConstMeta,
-      argValues: [],
-      apiImpl: this,
-    ));
+    );
   }
 
-  TaskConstMeta get kCrateApiGetLegacyConstMeta => const TaskConstMeta(
-        debugName: "get_legacy",
-        argNames: [],
-      );
+  TaskConstMeta get kCrateApiGetLegacyConstMeta =>
+      const TaskConstMeta(debugName: "get_legacy", argNames: []);
 
   @override
   Future<List<PantheonEntryDto>> crateApiGetPantheonCanon() {
-    return handler.executeNormal(NormalTask(
-      callFfi: (port_) {
-        final serializer = SseSerializer(generalizedFrbRustBinding);
-        pdeCallFfi(generalizedFrbRustBinding, serializer,
-            funcId: 12, port: port_);
-      },
-      codec: SseCodec(
-        decodeSuccessData: sse_decode_list_pantheon_entry_dto,
-        decodeErrorData: null,
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 12,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_list_pantheon_entry_dto,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiGetPantheonCanonConstMeta,
+        argValues: [],
+        apiImpl: this,
       ),
-      constMeta: kCrateApiGetPantheonCanonConstMeta,
-      argValues: [],
-      apiImpl: this,
-    ));
+    );
   }
 
-  TaskConstMeta get kCrateApiGetPantheonCanonConstMeta => const TaskConstMeta(
-        debugName: "get_pantheon_canon",
-        argNames: [],
-      );
+  TaskConstMeta get kCrateApiGetPantheonCanonConstMeta =>
+      const TaskConstMeta(debugName: "get_pantheon_canon", argNames: []);
 
   @override
   Future<List<PeerDto>> crateApiGetPeers() {
-    return handler.executeNormal(NormalTask(
-      callFfi: (port_) {
-        final serializer = SseSerializer(generalizedFrbRustBinding);
-        pdeCallFfi(generalizedFrbRustBinding, serializer,
-            funcId: 13, port: port_);
-      },
-      codec: SseCodec(
-        decodeSuccessData: sse_decode_list_peer_dto,
-        decodeErrorData: null,
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 13,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_list_peer_dto,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiGetPeersConstMeta,
+        argValues: [],
+        apiImpl: this,
       ),
-      constMeta: kCrateApiGetPeersConstMeta,
-      argValues: [],
-      apiImpl: this,
-    ));
+    );
   }
 
-  TaskConstMeta get kCrateApiGetPeersConstMeta => const TaskConstMeta(
-        debugName: "get_peers",
-        argNames: [],
-      );
+  TaskConstMeta get kCrateApiGetPeersConstMeta =>
+      const TaskConstMeta(debugName: "get_peers", argNames: []);
 
   @override
   Future<RivalVerdictDto> crateApiGetRivalVerdict() {
-    return handler.executeNormal(NormalTask(
-      callFfi: (port_) {
-        final serializer = SseSerializer(generalizedFrbRustBinding);
-        pdeCallFfi(generalizedFrbRustBinding, serializer,
-            funcId: 14, port: port_);
-      },
-      codec: SseCodec(
-        decodeSuccessData: sse_decode_rival_verdict_dto,
-        decodeErrorData: null,
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 14,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_rival_verdict_dto,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiGetRivalVerdictConstMeta,
+        argValues: [],
+        apiImpl: this,
       ),
-      constMeta: kCrateApiGetRivalVerdictConstMeta,
-      argValues: [],
-      apiImpl: this,
-    ));
+    );
   }
 
-  TaskConstMeta get kCrateApiGetRivalVerdictConstMeta => const TaskConstMeta(
-        debugName: "get_rival_verdict",
-        argNames: [],
-      );
+  TaskConstMeta get kCrateApiGetRivalVerdictConstMeta =>
+      const TaskConstMeta(debugName: "get_rival_verdict", argNames: []);
 
   @override
   Future<List<RoleDto>> crateApiGetRoles() {
-    return handler.executeNormal(NormalTask(
-      callFfi: (port_) {
-        final serializer = SseSerializer(generalizedFrbRustBinding);
-        pdeCallFfi(generalizedFrbRustBinding, serializer,
-            funcId: 15, port: port_);
-      },
-      codec: SseCodec(
-        decodeSuccessData: sse_decode_list_role_dto,
-        decodeErrorData: null,
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 15,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_list_role_dto,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiGetRolesConstMeta,
+        argValues: [],
+        apiImpl: this,
       ),
-      constMeta: kCrateApiGetRolesConstMeta,
-      argValues: [],
-      apiImpl: this,
-    ));
+    );
   }
 
-  TaskConstMeta get kCrateApiGetRolesConstMeta => const TaskConstMeta(
-        debugName: "get_roles",
-        argNames: [],
-      );
+  TaskConstMeta get kCrateApiGetRolesConstMeta =>
+      const TaskConstMeta(debugName: "get_roles", argNames: []);
 
   @override
   Future<List<AwardDto>> crateApiGetSeasonAwards() {
-    return handler.executeNormal(NormalTask(
-      callFfi: (port_) {
-        final serializer = SseSerializer(generalizedFrbRustBinding);
-        pdeCallFfi(generalizedFrbRustBinding, serializer,
-            funcId: 16, port: port_);
-      },
-      codec: SseCodec(
-        decodeSuccessData: sse_decode_list_award_dto,
-        decodeErrorData: null,
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 16,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_list_award_dto,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiGetSeasonAwardsConstMeta,
+        argValues: [],
+        apiImpl: this,
       ),
-      constMeta: kCrateApiGetSeasonAwardsConstMeta,
-      argValues: [],
-      apiImpl: this,
-    ));
+    );
   }
 
-  TaskConstMeta get kCrateApiGetSeasonAwardsConstMeta => const TaskConstMeta(
-        debugName: "get_season_awards",
-        argNames: [],
-      );
+  TaskConstMeta get kCrateApiGetSeasonAwardsConstMeta =>
+      const TaskConstMeta(debugName: "get_season_awards", argNames: []);
 
   @override
   Future<GoatGameState?> crateApiGetState() {
-    return handler.executeNormal(NormalTask(
-      callFfi: (port_) {
-        final serializer = SseSerializer(generalizedFrbRustBinding);
-        pdeCallFfi(generalizedFrbRustBinding, serializer,
-            funcId: 17, port: port_);
-      },
-      codec: SseCodec(
-        decodeSuccessData: sse_decode_opt_box_autoadd_goat_game_state,
-        decodeErrorData: null,
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 17,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_opt_box_autoadd_goat_game_state,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiGetStateConstMeta,
+        argValues: [],
+        apiImpl: this,
       ),
-      constMeta: kCrateApiGetStateConstMeta,
-      argValues: [],
-      apiImpl: this,
-    ));
+    );
   }
 
-  TaskConstMeta get kCrateApiGetStateConstMeta => const TaskConstMeta(
-        debugName: "get_state",
-        argNames: [],
-      );
+  TaskConstMeta get kCrateApiGetStateConstMeta =>
+      const TaskConstMeta(debugName: "get_state", argNames: []);
 
   @override
   Future<List<TableRowDto>> crateApiGetTable() {
-    return handler.executeNormal(NormalTask(
-      callFfi: (port_) {
-        final serializer = SseSerializer(generalizedFrbRustBinding);
-        pdeCallFfi(generalizedFrbRustBinding, serializer,
-            funcId: 18, port: port_);
-      },
-      codec: SseCodec(
-        decodeSuccessData: sse_decode_list_table_row_dto,
-        decodeErrorData: null,
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 18,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_list_table_row_dto,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiGetTableConstMeta,
+        argValues: [],
+        apiImpl: this,
       ),
-      constMeta: kCrateApiGetTableConstMeta,
-      argValues: [],
-      apiImpl: this,
-    ));
+    );
   }
 
-  TaskConstMeta get kCrateApiGetTableConstMeta => const TaskConstMeta(
-        debugName: "get_table",
-        argNames: [],
-      );
+  TaskConstMeta get kCrateApiGetTableConstMeta =>
+      const TaskConstMeta(debugName: "get_table", argNames: []);
 
   @override
   Future<List<TransferOfferDto>> crateApiGetTransferOffers() {
-    return handler.executeNormal(NormalTask(
-      callFfi: (port_) {
-        final serializer = SseSerializer(generalizedFrbRustBinding);
-        pdeCallFfi(generalizedFrbRustBinding, serializer,
-            funcId: 19, port: port_);
-      },
-      codec: SseCodec(
-        decodeSuccessData: sse_decode_list_transfer_offer_dto,
-        decodeErrorData: null,
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 19,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_list_transfer_offer_dto,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiGetTransferOffersConstMeta,
+        argValues: [],
+        apiImpl: this,
       ),
-      constMeta: kCrateApiGetTransferOffersConstMeta,
-      argValues: [],
-      apiImpl: this,
-    ));
+    );
   }
 
-  TaskConstMeta get kCrateApiGetTransferOffersConstMeta => const TaskConstMeta(
-        debugName: "get_transfer_offers",
-        argNames: [],
-      );
+  TaskConstMeta get kCrateApiGetTransferOffersConstMeta =>
+      const TaskConstMeta(debugName: "get_transfer_offers", argNames: []);
 
   @override
   Future<String> crateApiGetWorldFingerprint() {
-    return handler.executeNormal(NormalTask(
-      callFfi: (port_) {
-        final serializer = SseSerializer(generalizedFrbRustBinding);
-        pdeCallFfi(generalizedFrbRustBinding, serializer,
-            funcId: 20, port: port_);
-      },
-      codec: SseCodec(
-        decodeSuccessData: sse_decode_String,
-        decodeErrorData: null,
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 20,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_String,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiGetWorldFingerprintConstMeta,
+        argValues: [],
+        apiImpl: this,
       ),
-      constMeta: kCrateApiGetWorldFingerprintConstMeta,
-      argValues: [],
-      apiImpl: this,
-    ));
+    );
   }
 
   TaskConstMeta get kCrateApiGetWorldFingerprintConstMeta =>
-      const TaskConstMeta(
-        debugName: "get_world_fingerprint",
-        argNames: [],
-      );
+      const TaskConstMeta(debugName: "get_world_fingerprint", argNames: []);
 
   @override
   Future<List<LeagueSummaryDto>> crateApiGetWorldStandings() {
-    return handler.executeNormal(NormalTask(
-      callFfi: (port_) {
-        final serializer = SseSerializer(generalizedFrbRustBinding);
-        pdeCallFfi(generalizedFrbRustBinding, serializer,
-            funcId: 21, port: port_);
-      },
-      codec: SseCodec(
-        decodeSuccessData: sse_decode_list_league_summary_dto,
-        decodeErrorData: null,
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 21,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_list_league_summary_dto,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiGetWorldStandingsConstMeta,
+        argValues: [],
+        apiImpl: this,
       ),
-      constMeta: kCrateApiGetWorldStandingsConstMeta,
-      argValues: [],
-      apiImpl: this,
-    ));
+    );
   }
 
-  TaskConstMeta get kCrateApiGetWorldStandingsConstMeta => const TaskConstMeta(
-        debugName: "get_world_standings",
-        argNames: [],
-      );
+  TaskConstMeta get kCrateApiGetWorldStandingsConstMeta =>
+      const TaskConstMeta(debugName: "get_world_standings", argNames: []);
 
   @override
   Future<bool> crateApiHasActiveGame() {
-    return handler.executeNormal(NormalTask(
-      callFfi: (port_) {
-        final serializer = SseSerializer(generalizedFrbRustBinding);
-        pdeCallFfi(generalizedFrbRustBinding, serializer,
-            funcId: 22, port: port_);
-      },
-      codec: SseCodec(
-        decodeSuccessData: sse_decode_bool,
-        decodeErrorData: null,
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 22,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_bool,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiHasActiveGameConstMeta,
+        argValues: [],
+        apiImpl: this,
       ),
-      constMeta: kCrateApiHasActiveGameConstMeta,
-      argValues: [],
-      apiImpl: this,
-    ));
+    );
   }
 
-  TaskConstMeta get kCrateApiHasActiveGameConstMeta => const TaskConstMeta(
-        debugName: "has_active_game",
-        argNames: [],
-      );
+  TaskConstMeta get kCrateApiHasActiveGameConstMeta =>
+      const TaskConstMeta(debugName: "has_active_game", argNames: []);
 
   @override
-  Future<GoatGameState> crateApiInvestInBusiness(
-      {required PlatformInt64 amount}) {
-    return handler.executeNormal(NormalTask(
-      callFfi: (port_) {
-        final serializer = SseSerializer(generalizedFrbRustBinding);
-        sse_encode_i_64(amount, serializer);
-        pdeCallFfi(generalizedFrbRustBinding, serializer,
-            funcId: 23, port: port_);
-      },
-      codec: SseCodec(
-        decodeSuccessData: sse_decode_goat_game_state,
-        decodeErrorData: null,
+  Future<GoatGameState> crateApiInvestInBusiness({
+    required PlatformInt64 amount,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_i_64(amount, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 23,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_goat_game_state,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiInvestInBusinessConstMeta,
+        argValues: [amount],
+        apiImpl: this,
       ),
-      constMeta: kCrateApiInvestInBusinessConstMeta,
-      argValues: [amount],
-      apiImpl: this,
-    ));
+    );
   }
 
   TaskConstMeta get kCrateApiInvestInBusinessConstMeta => const TaskConstMeta(
-        debugName: "invest_in_business",
-        argNames: ["amount"],
-      );
+    debugName: "invest_in_business",
+    argNames: ["amount"],
+  );
 
   @override
   Future<List<ClubDto>> crateApiListClubs({required BigInt seed}) {
-    return handler.executeNormal(NormalTask(
-      callFfi: (port_) {
-        final serializer = SseSerializer(generalizedFrbRustBinding);
-        sse_encode_u_64(seed, serializer);
-        pdeCallFfi(generalizedFrbRustBinding, serializer,
-            funcId: 24, port: port_);
-      },
-      codec: SseCodec(
-        decodeSuccessData: sse_decode_list_club_dto,
-        decodeErrorData: null,
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_u_64(seed, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 24,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_list_club_dto,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiListClubsConstMeta,
+        argValues: [seed],
+        apiImpl: this,
       ),
-      constMeta: kCrateApiListClubsConstMeta,
-      argValues: [seed],
-      apiImpl: this,
-    ));
+    );
   }
 
-  TaskConstMeta get kCrateApiListClubsConstMeta => const TaskConstMeta(
-        debugName: "list_clubs",
-        argNames: ["seed"],
-      );
+  TaskConstMeta get kCrateApiListClubsConstMeta =>
+      const TaskConstMeta(debugName: "list_clubs", argNames: ["seed"]);
+
+  @override
+  Future<List<String>> crateApiListNationalities() {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 25,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_list_String,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiListNationalitiesConstMeta,
+        argValues: [],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiListNationalitiesConstMeta =>
+      const TaskConstMeta(debugName: "list_nationalities", argNames: []);
 
   @override
   Future<List<CreationRoleDto>> crateApiListRolesForCreation() {
-    return handler.executeNormal(NormalTask(
-      callFfi: (port_) {
-        final serializer = SseSerializer(generalizedFrbRustBinding);
-        pdeCallFfi(generalizedFrbRustBinding, serializer,
-            funcId: 25, port: port_);
-      },
-      codec: SseCodec(
-        decodeSuccessData: sse_decode_list_creation_role_dto,
-        decodeErrorData: null,
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 26,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_list_creation_role_dto,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiListRolesForCreationConstMeta,
+        argValues: [],
+        apiImpl: this,
       ),
-      constMeta: kCrateApiListRolesForCreationConstMeta,
-      argValues: [],
-      apiImpl: this,
-    ));
+    );
   }
 
   TaskConstMeta get kCrateApiListRolesForCreationConstMeta =>
-      const TaskConstMeta(
-        debugName: "list_roles_for_creation",
-        argNames: [],
-      );
+      const TaskConstMeta(debugName: "list_roles_for_creation", argNames: []);
 
   @override
   Future<bool> crateApiLoadBeatLibrary({required String json}) {
-    return handler.executeNormal(NormalTask(
-      callFfi: (port_) {
-        final serializer = SseSerializer(generalizedFrbRustBinding);
-        sse_encode_String(json, serializer);
-        pdeCallFfi(generalizedFrbRustBinding, serializer,
-            funcId: 26, port: port_);
-      },
-      codec: SseCodec(
-        decodeSuccessData: sse_decode_bool,
-        decodeErrorData: null,
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(json, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 27,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_bool,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiLoadBeatLibraryConstMeta,
+        argValues: [json],
+        apiImpl: this,
       ),
-      constMeta: kCrateApiLoadBeatLibraryConstMeta,
-      argValues: [json],
-      apiImpl: this,
-    ));
+    );
   }
 
-  TaskConstMeta get kCrateApiLoadBeatLibraryConstMeta => const TaskConstMeta(
-        debugName: "load_beat_library",
-        argNames: ["json"],
-      );
+  TaskConstMeta get kCrateApiLoadBeatLibraryConstMeta =>
+      const TaskConstMeta(debugName: "load_beat_library", argNames: ["json"]);
 
   @override
   Future<GoatGameState?> crateApiLoadGame({required String path}) {
-    return handler.executeNormal(NormalTask(
-      callFfi: (port_) {
-        final serializer = SseSerializer(generalizedFrbRustBinding);
-        sse_encode_String(path, serializer);
-        pdeCallFfi(generalizedFrbRustBinding, serializer,
-            funcId: 27, port: port_);
-      },
-      codec: SseCodec(
-        decodeSuccessData: sse_decode_opt_box_autoadd_goat_game_state,
-        decodeErrorData: null,
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(path, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 28,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_opt_box_autoadd_goat_game_state,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiLoadGameConstMeta,
+        argValues: [path],
+        apiImpl: this,
       ),
-      constMeta: kCrateApiLoadGameConstMeta,
-      argValues: [path],
-      apiImpl: this,
-    ));
+    );
   }
 
-  TaskConstMeta get kCrateApiLoadGameConstMeta => const TaskConstMeta(
-        debugName: "load_game",
-        argNames: ["path"],
-      );
+  TaskConstMeta get kCrateApiLoadGameConstMeta =>
+      const TaskConstMeta(debugName: "load_game", argNames: ["path"]);
 
   @override
   Future<BeatOutcomeDto?> crateApiMakeBeatChoice({required int choiceIdx}) {
-    return handler.executeNormal(NormalTask(
-      callFfi: (port_) {
-        final serializer = SseSerializer(generalizedFrbRustBinding);
-        sse_encode_u_8(choiceIdx, serializer);
-        pdeCallFfi(generalizedFrbRustBinding, serializer,
-            funcId: 28, port: port_);
-      },
-      codec: SseCodec(
-        decodeSuccessData: sse_decode_opt_box_autoadd_beat_outcome_dto,
-        decodeErrorData: null,
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_u_8(choiceIdx, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 29,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_opt_box_autoadd_beat_outcome_dto,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiMakeBeatChoiceConstMeta,
+        argValues: [choiceIdx],
+        apiImpl: this,
       ),
-      constMeta: kCrateApiMakeBeatChoiceConstMeta,
-      argValues: [choiceIdx],
-      apiImpl: this,
-    ));
+    );
   }
 
   TaskConstMeta get kCrateApiMakeBeatChoiceConstMeta => const TaskConstMeta(
-        debugName: "make_beat_choice",
-        argNames: ["choiceIdx"],
-      );
+    debugName: "make_beat_choice",
+    argNames: ["choiceIdx"],
+  );
 
   @override
-  Future<GoatGameState> crateApiNewGame(
-      {required String playerName,
-      required int position,
-      required int clubId,
-      required BigInt seed,
-      required int lifestyle,
-      int? primaryRole}) {
-    return handler.executeNormal(NormalTask(
-      callFfi: (port_) {
-        final serializer = SseSerializer(generalizedFrbRustBinding);
-        sse_encode_String(playerName, serializer);
-        sse_encode_u_8(position, serializer);
-        sse_encode_u_32(clubId, serializer);
-        sse_encode_u_64(seed, serializer);
-        sse_encode_u_8(lifestyle, serializer);
-        sse_encode_opt_box_autoadd_u_8(primaryRole, serializer);
-        pdeCallFfi(generalizedFrbRustBinding, serializer,
-            funcId: 29, port: port_);
-      },
-      codec: SseCodec(
-        decodeSuccessData: sse_decode_goat_game_state,
-        decodeErrorData: null,
+  Future<GoatGameState> crateApiNewGame({
+    required String playerName,
+    required int position,
+    required int clubId,
+    required BigInt seed,
+    required int lifestyle,
+    int? primaryRole,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(playerName, serializer);
+          sse_encode_u_8(position, serializer);
+          sse_encode_u_32(clubId, serializer);
+          sse_encode_u_64(seed, serializer);
+          sse_encode_u_8(lifestyle, serializer);
+          sse_encode_opt_box_autoadd_u_8(primaryRole, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 30,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_goat_game_state,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiNewGameConstMeta,
+        argValues: [playerName, position, clubId, seed, lifestyle, primaryRole],
+        apiImpl: this,
       ),
-      constMeta: kCrateApiNewGameConstMeta,
-      argValues: [playerName, position, clubId, seed, lifestyle, primaryRole],
-      apiImpl: this,
-    ));
+    );
   }
 
   TaskConstMeta get kCrateApiNewGameConstMeta => const TaskConstMeta(
-        debugName: "new_game",
+    debugName: "new_game",
+    argNames: [
+      "playerName",
+      "position",
+      "clubId",
+      "seed",
+      "lifestyle",
+      "primaryRole",
+    ],
+  );
+
+  @override
+  Future<GoatGameState> crateApiNewGameWithNationality({
+    required String playerName,
+    required int position,
+    required int clubId,
+    required BigInt seed,
+    required int lifestyle,
+    int? primaryRole,
+    String? nationality,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(playerName, serializer);
+          sse_encode_u_8(position, serializer);
+          sse_encode_u_32(clubId, serializer);
+          sse_encode_u_64(seed, serializer);
+          sse_encode_u_8(lifestyle, serializer);
+          sse_encode_opt_box_autoadd_u_8(primaryRole, serializer);
+          sse_encode_opt_String(nationality, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 31,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_goat_game_state,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiNewGameWithNationalityConstMeta,
+        argValues: [
+          playerName,
+          position,
+          clubId,
+          seed,
+          lifestyle,
+          primaryRole,
+          nationality,
+        ],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiNewGameWithNationalityConstMeta =>
+      const TaskConstMeta(
+        debugName: "new_game_with_nationality",
         argNames: [
           "playerName",
           "position",
           "clubId",
           "seed",
           "lifestyle",
-          "primaryRole"
+          "primaryRole",
+          "nationality",
         ],
       );
 
   @override
   Future<String> crateApiPitchRequest({required String command}) {
-    return handler.executeNormal(NormalTask(
-      callFfi: (port_) {
-        final serializer = SseSerializer(generalizedFrbRustBinding);
-        sse_encode_String(command, serializer);
-        pdeCallFfi(generalizedFrbRustBinding, serializer,
-            funcId: 30, port: port_);
-      },
-      codec: SseCodec(
-        decodeSuccessData: sse_decode_String,
-        decodeErrorData: sse_decode_String,
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(command, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 32,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_String,
+          decodeErrorData: sse_decode_String,
+        ),
+        constMeta: kCrateApiPitchRequestConstMeta,
+        argValues: [command],
+        apiImpl: this,
       ),
-      constMeta: kCrateApiPitchRequestConstMeta,
-      argValues: [command],
-      apiImpl: this,
-    ));
+    );
   }
 
-  TaskConstMeta get kCrateApiPitchRequestConstMeta => const TaskConstMeta(
-        debugName: "pitch_request",
-        argNames: ["command"],
-      );
+  TaskConstMeta get kCrateApiPitchRequestConstMeta =>
+      const TaskConstMeta(debugName: "pitch_request", argNames: ["command"]);
 
   @override
-  Future<(GoatGameState, MatchResultDto)> crateApiPlayRound(
-      {required bool interactive}) {
-    return handler.executeNormal(NormalTask(
-      callFfi: (port_) {
-        final serializer = SseSerializer(generalizedFrbRustBinding);
-        sse_encode_bool(interactive, serializer);
-        pdeCallFfi(generalizedFrbRustBinding, serializer,
-            funcId: 31, port: port_);
-      },
-      codec: SseCodec(
-        decodeSuccessData: sse_decode_record_goat_game_state_match_result_dto,
-        decodeErrorData: null,
+  Future<(GoatGameState, MatchResultDto)> crateApiPlayRound({
+    required bool interactive,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_bool(interactive, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 33,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_record_goat_game_state_match_result_dto,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiPlayRoundConstMeta,
+        argValues: [interactive],
+        apiImpl: this,
       ),
-      constMeta: kCrateApiPlayRoundConstMeta,
-      argValues: [interactive],
-      apiImpl: this,
-    ));
+    );
   }
 
-  TaskConstMeta get kCrateApiPlayRoundConstMeta => const TaskConstMeta(
-        debugName: "play_round",
-        argNames: ["interactive"],
-      );
+  TaskConstMeta get kCrateApiPlayRoundConstMeta =>
+      const TaskConstMeta(debugName: "play_round", argNames: ["interactive"]);
 
   @override
   Future<GoatGameState> crateApiRespondToMedia({required bool contrite}) {
-    return handler.executeNormal(NormalTask(
-      callFfi: (port_) {
-        final serializer = SseSerializer(generalizedFrbRustBinding);
-        sse_encode_bool(contrite, serializer);
-        pdeCallFfi(generalizedFrbRustBinding, serializer,
-            funcId: 32, port: port_);
-      },
-      codec: SseCodec(
-        decodeSuccessData: sse_decode_goat_game_state,
-        decodeErrorData: null,
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_bool(contrite, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 34,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_goat_game_state,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiRespondToMediaConstMeta,
+        argValues: [contrite],
+        apiImpl: this,
       ),
-      constMeta: kCrateApiRespondToMediaConstMeta,
-      argValues: [contrite],
-      apiImpl: this,
-    ));
+    );
   }
 
   TaskConstMeta get kCrateApiRespondToMediaConstMeta => const TaskConstMeta(
-        debugName: "respond_to_media",
-        argNames: ["contrite"],
-      );
+    debugName: "respond_to_media",
+    argNames: ["contrite"],
+  );
 
   @override
   Future<GoatGameState> crateApiRetire() {
-    return handler.executeNormal(NormalTask(
-      callFfi: (port_) {
-        final serializer = SseSerializer(generalizedFrbRustBinding);
-        pdeCallFfi(generalizedFrbRustBinding, serializer,
-            funcId: 33, port: port_);
-      },
-      codec: SseCodec(
-        decodeSuccessData: sse_decode_goat_game_state,
-        decodeErrorData: null,
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 35,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_goat_game_state,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiRetireConstMeta,
+        argValues: [],
+        apiImpl: this,
       ),
-      constMeta: kCrateApiRetireConstMeta,
-      argValues: [],
-      apiImpl: this,
-    ));
+    );
   }
 
-  TaskConstMeta get kCrateApiRetireConstMeta => const TaskConstMeta(
-        debugName: "retire",
-        argNames: [],
-      );
+  TaskConstMeta get kCrateApiRetireConstMeta =>
+      const TaskConstMeta(debugName: "retire", argNames: []);
 
   @override
   Future<bool> crateApiSaveGame({required String path}) {
-    return handler.executeNormal(NormalTask(
-      callFfi: (port_) {
-        final serializer = SseSerializer(generalizedFrbRustBinding);
-        sse_encode_String(path, serializer);
-        pdeCallFfi(generalizedFrbRustBinding, serializer,
-            funcId: 34, port: port_);
-      },
-      codec: SseCodec(
-        decodeSuccessData: sse_decode_bool,
-        decodeErrorData: null,
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(path, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 36,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_bool,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiSaveGameConstMeta,
+        argValues: [path],
+        apiImpl: this,
       ),
-      constMeta: kCrateApiSaveGameConstMeta,
-      argValues: [path],
-      apiImpl: this,
-    ));
+    );
   }
 
-  TaskConstMeta get kCrateApiSaveGameConstMeta => const TaskConstMeta(
-        debugName: "save_game",
-        argNames: ["path"],
-      );
+  TaskConstMeta get kCrateApiSaveGameConstMeta =>
+      const TaskConstMeta(debugName: "save_game", argNames: ["path"]);
 
   @override
   Future<GoatGameState> crateApiSetDevInvestment({required int level}) {
-    return handler.executeNormal(NormalTask(
-      callFfi: (port_) {
-        final serializer = SseSerializer(generalizedFrbRustBinding);
-        sse_encode_u_8(level, serializer);
-        pdeCallFfi(generalizedFrbRustBinding, serializer,
-            funcId: 35, port: port_);
-      },
-      codec: SseCodec(
-        decodeSuccessData: sse_decode_goat_game_state,
-        decodeErrorData: null,
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_u_8(level, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 37,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_goat_game_state,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiSetDevInvestmentConstMeta,
+        argValues: [level],
+        apiImpl: this,
       ),
-      constMeta: kCrateApiSetDevInvestmentConstMeta,
-      argValues: [level],
-      apiImpl: this,
-    ));
+    );
   }
 
-  TaskConstMeta get kCrateApiSetDevInvestmentConstMeta => const TaskConstMeta(
-        debugName: "set_dev_investment",
-        argNames: ["level"],
-      );
+  TaskConstMeta get kCrateApiSetDevInvestmentConstMeta =>
+      const TaskConstMeta(debugName: "set_dev_investment", argNames: ["level"]);
 
   @override
   Future<GoatGameState> crateApiSetMarketability({required int value}) {
-    return handler.executeNormal(NormalTask(
-      callFfi: (port_) {
-        final serializer = SseSerializer(generalizedFrbRustBinding);
-        sse_encode_i_32(value, serializer);
-        pdeCallFfi(generalizedFrbRustBinding, serializer,
-            funcId: 36, port: port_);
-      },
-      codec: SseCodec(
-        decodeSuccessData: sse_decode_goat_game_state,
-        decodeErrorData: null,
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_i_32(value, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 38,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_goat_game_state,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiSetMarketabilityConstMeta,
+        argValues: [value],
+        apiImpl: this,
       ),
-      constMeta: kCrateApiSetMarketabilityConstMeta,
-      argValues: [value],
-      apiImpl: this,
-    ));
+    );
   }
 
-  TaskConstMeta get kCrateApiSetMarketabilityConstMeta => const TaskConstMeta(
-        debugName: "set_marketability",
-        argNames: ["value"],
-      );
+  TaskConstMeta get kCrateApiSetMarketabilityConstMeta =>
+      const TaskConstMeta(debugName: "set_marketability", argNames: ["value"]);
 
   @override
-  Future<GoatGameState> crateApiSetRoutine(
-      {required List<int> attrIds, required int intensity}) {
-    return handler.executeNormal(NormalTask(
-      callFfi: (port_) {
-        final serializer = SseSerializer(generalizedFrbRustBinding);
-        sse_encode_list_prim_u_8_loose(attrIds, serializer);
-        sse_encode_u_8(intensity, serializer);
-        pdeCallFfi(generalizedFrbRustBinding, serializer,
-            funcId: 37, port: port_);
-      },
-      codec: SseCodec(
-        decodeSuccessData: sse_decode_goat_game_state,
-        decodeErrorData: null,
+  Future<GoatGameState> crateApiSetRoutine({
+    required List<int> attrIds,
+    required int intensity,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_list_prim_u_8_loose(attrIds, serializer);
+          sse_encode_u_8(intensity, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 39,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_goat_game_state,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiSetRoutineConstMeta,
+        argValues: [attrIds, intensity],
+        apiImpl: this,
       ),
-      constMeta: kCrateApiSetRoutineConstMeta,
-      argValues: [attrIds, intensity],
-      apiImpl: this,
-    ));
+    );
   }
 
   TaskConstMeta get kCrateApiSetRoutineConstMeta => const TaskConstMeta(
-        debugName: "set_routine",
-        argNames: ["attrIds", "intensity"],
-      );
+    debugName: "set_routine",
+    argNames: ["attrIds", "intensity"],
+  );
 
   @override
-  Future<GoatGameState> crateApiSettleSeasonEconomy(
-      {required PlatformInt64 seasonBonus}) {
-    return handler.executeNormal(NormalTask(
-      callFfi: (port_) {
-        final serializer = SseSerializer(generalizedFrbRustBinding);
-        sse_encode_i_64(seasonBonus, serializer);
-        pdeCallFfi(generalizedFrbRustBinding, serializer,
-            funcId: 38, port: port_);
-      },
-      codec: SseCodec(
-        decodeSuccessData: sse_decode_goat_game_state,
-        decodeErrorData: null,
+  Future<GoatGameState> crateApiSettleSeasonEconomy({
+    required PlatformInt64 seasonBonus,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_i_64(seasonBonus, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 40,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_goat_game_state,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiSettleSeasonEconomyConstMeta,
+        argValues: [seasonBonus],
+        apiImpl: this,
       ),
-      constMeta: kCrateApiSettleSeasonEconomyConstMeta,
-      argValues: [seasonBonus],
-      apiImpl: this,
-    ));
+    );
   }
 
   TaskConstMeta get kCrateApiSettleSeasonEconomyConstMeta =>
@@ -1117,154 +1402,172 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
   @override
   Future<bool> crateApiShouldRetire() {
-    return handler.executeNormal(NormalTask(
-      callFfi: (port_) {
-        final serializer = SseSerializer(generalizedFrbRustBinding);
-        pdeCallFfi(generalizedFrbRustBinding, serializer,
-            funcId: 39, port: port_);
-      },
-      codec: SseCodec(
-        decodeSuccessData: sse_decode_bool,
-        decodeErrorData: null,
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 41,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_bool,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiShouldRetireConstMeta,
+        argValues: [],
+        apiImpl: this,
       ),
-      constMeta: kCrateApiShouldRetireConstMeta,
-      argValues: [],
-      apiImpl: this,
-    ));
+    );
   }
 
-  TaskConstMeta get kCrateApiShouldRetireConstMeta => const TaskConstMeta(
-        debugName: "should_retire",
-        argNames: [],
-      );
+  TaskConstMeta get kCrateApiShouldRetireConstMeta =>
+      const TaskConstMeta(debugName: "should_retire", argNames: []);
 
   @override
   Future<GoatGameState> crateApiSignSponsor({required int tier}) {
-    return handler.executeNormal(NormalTask(
-      callFfi: (port_) {
-        final serializer = SseSerializer(generalizedFrbRustBinding);
-        sse_encode_u_8(tier, serializer);
-        pdeCallFfi(generalizedFrbRustBinding, serializer,
-            funcId: 40, port: port_);
-      },
-      codec: SseCodec(
-        decodeSuccessData: sse_decode_goat_game_state,
-        decodeErrorData: null,
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_u_8(tier, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 42,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_goat_game_state,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiSignSponsorConstMeta,
+        argValues: [tier],
+        apiImpl: this,
       ),
-      constMeta: kCrateApiSignSponsorConstMeta,
-      argValues: [tier],
-      apiImpl: this,
-    ));
+    );
   }
 
-  TaskConstMeta get kCrateApiSignSponsorConstMeta => const TaskConstMeta(
-        debugName: "sign_sponsor",
-        argNames: ["tier"],
-      );
+  TaskConstMeta get kCrateApiSignSponsorConstMeta =>
+      const TaskConstMeta(debugName: "sign_sponsor", argNames: ["tier"]);
 
   @override
   Future<ActiveBeatDto?> crateApiStartInteractiveMatch() {
-    return handler.executeNormal(NormalTask(
-      callFfi: (port_) {
-        final serializer = SseSerializer(generalizedFrbRustBinding);
-        pdeCallFfi(generalizedFrbRustBinding, serializer,
-            funcId: 41, port: port_);
-      },
-      codec: SseCodec(
-        decodeSuccessData: sse_decode_opt_box_autoadd_active_beat_dto,
-        decodeErrorData: null,
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 43,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_opt_box_autoadd_active_beat_dto,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiStartInteractiveMatchConstMeta,
+        argValues: [],
+        apiImpl: this,
       ),
-      constMeta: kCrateApiStartInteractiveMatchConstMeta,
-      argValues: [],
-      apiImpl: this,
-    ));
+    );
   }
 
   TaskConstMeta get kCrateApiStartInteractiveMatchConstMeta =>
-      const TaskConstMeta(
-        debugName: "start_interactive_match",
-        argNames: [],
-      );
+      const TaskConstMeta(debugName: "start_interactive_match", argNames: []);
 
   @override
   Future<GoatGameState> crateApiStartNextSeason() {
-    return handler.executeNormal(NormalTask(
-      callFfi: (port_) {
-        final serializer = SseSerializer(generalizedFrbRustBinding);
-        pdeCallFfi(generalizedFrbRustBinding, serializer,
-            funcId: 42, port: port_);
-      },
-      codec: SseCodec(
-        decodeSuccessData: sse_decode_goat_game_state,
-        decodeErrorData: null,
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 44,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_goat_game_state,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiStartNextSeasonConstMeta,
+        argValues: [],
+        apiImpl: this,
       ),
-      constMeta: kCrateApiStartNextSeasonConstMeta,
-      argValues: [],
-      apiImpl: this,
-    ));
+    );
   }
 
-  TaskConstMeta get kCrateApiStartNextSeasonConstMeta => const TaskConstMeta(
-        debugName: "start_next_season",
-        argNames: [],
-      );
+  TaskConstMeta get kCrateApiStartNextSeasonConstMeta =>
+      const TaskConstMeta(debugName: "start_next_season", argNames: []);
 
   @override
   TrialView crateApiTrialContract({required int branch}) {
-    return handler.executeSync(SyncTask(
-      callFfi: () {
-        final serializer = SseSerializer(generalizedFrbRustBinding);
-        sse_encode_u_8(branch, serializer);
-        return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 43)!;
-      },
-      codec: SseCodec(
-        decodeSuccessData: sse_decode_trial_view,
-        decodeErrorData: null,
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_u_8(branch, serializer);
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 45)!;
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_trial_view,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiTrialContractConstMeta,
+        argValues: [branch],
+        apiImpl: this,
       ),
-      constMeta: kCrateApiTrialContractConstMeta,
-      argValues: [branch],
-      apiImpl: this,
-    ));
+    );
   }
 
-  TaskConstMeta get kCrateApiTrialContractConstMeta => const TaskConstMeta(
-        debugName: "trial_contract",
-        argNames: ["branch"],
-      );
+  TaskConstMeta get kCrateApiTrialContractConstMeta =>
+      const TaskConstMeta(debugName: "trial_contract", argNames: ["branch"]);
 
   @override
-  TrialView crateApiTrialMatch(
-      {required int seed,
-      required bool short,
-      required bool deep,
-      required bool bench,
-      required int pressure,
-      required List<int> commands}) {
-    return handler.executeSync(SyncTask(
-      callFfi: () {
-        final serializer = SseSerializer(generalizedFrbRustBinding);
-        sse_encode_u_32(seed, serializer);
-        sse_encode_bool(short, serializer);
-        sse_encode_bool(deep, serializer);
-        sse_encode_bool(bench, serializer);
-        sse_encode_u_8(pressure, serializer);
-        sse_encode_list_prim_i_32_loose(commands, serializer);
-        return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 44)!;
-      },
-      codec: SseCodec(
-        decodeSuccessData: sse_decode_trial_view,
-        decodeErrorData: null,
+  TrialView crateApiTrialMatch({
+    required int seed,
+    required bool short,
+    required bool deep,
+    required bool bench,
+    required int pressure,
+    required List<int> commands,
+  }) {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_u_32(seed, serializer);
+          sse_encode_bool(short, serializer);
+          sse_encode_bool(deep, serializer);
+          sse_encode_bool(bench, serializer);
+          sse_encode_u_8(pressure, serializer);
+          sse_encode_list_prim_i_32_loose(commands, serializer);
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 46)!;
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_trial_view,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiTrialMatchConstMeta,
+        argValues: [seed, short, deep, bench, pressure, commands],
+        apiImpl: this,
       ),
-      constMeta: kCrateApiTrialMatchConstMeta,
-      argValues: [seed, short, deep, bench, pressure, commands],
-      apiImpl: this,
-    ));
+    );
   }
 
   TaskConstMeta get kCrateApiTrialMatchConstMeta => const TaskConstMeta(
-        debugName: "trial_match",
-        argNames: ["seed", "short", "deep", "bench", "pressure", "commands"],
-      );
+    debugName: "trial_match",
+    argNames: ["seed", "short", "deep", "bench", "pressure", "commands"],
+  );
 
   @protected
   String dco_decode_String(dynamic raw) {
@@ -1718,6 +2021,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  String? dco_decode_opt_String(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw == null ? null : dco_decode_String(raw);
+  }
+
+  @protected
   ActiveBeatDto? dco_decode_opt_box_autoadd_active_beat_dto(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw == null ? null : dco_decode_box_autoadd_active_beat_dto(raw);
@@ -1782,7 +2091,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
   @protected
   (GoatGameState, MatchResultDto)
-      dco_decode_record_goat_game_state_match_result_dto(dynamic raw) {
+  dco_decode_record_goat_game_state_match_result_dto(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
     if (arr.length != 2) {
@@ -1972,19 +2281,20 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_totalBeats = sse_decode_u_32(deserializer);
     var var_oppName = sse_decode_String(deserializer);
     return ActiveBeatDto(
-        pitchZone: var_pitchZone,
-        situation: var_situation,
-        beatId: var_beatId,
-        setup: var_setup,
-        choices: var_choices,
-        minute: var_minute,
-        playerOutput: var_playerOutput,
-        goalsFor: var_goalsFor,
-        goalsAgainst: var_goalsAgainst,
-        stamina: var_stamina,
-        beatNumber: var_beatNumber,
-        totalBeats: var_totalBeats,
-        oppName: var_oppName);
+      pitchZone: var_pitchZone,
+      situation: var_situation,
+      beatId: var_beatId,
+      setup: var_setup,
+      choices: var_choices,
+      minute: var_minute,
+      playerOutput: var_playerOutput,
+      goalsFor: var_goalsFor,
+      goalsAgainst: var_goalsAgainst,
+      stamina: var_stamina,
+      beatNumber: var_beatNumber,
+      totalBeats: var_totalBeats,
+      oppName: var_oppName,
+    );
   }
 
   @protected
@@ -1995,10 +2305,11 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_potential = sse_decode_i_32(deserializer);
     var var_family = sse_decode_String(deserializer);
     return AttrDto(
-        name: var_name,
-        current: var_current,
-        potential: var_potential,
-        family: var_family);
+      name: var_name,
+      current: var_current,
+      potential: var_potential,
+      family: var_family,
+    );
   }
 
   @protected
@@ -2011,12 +2322,13 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_pcScore = sse_decode_i_32(deserializer);
     var var_winnerScore = sse_decode_i_32(deserializer);
     return AwardDto(
-        awardName: var_awardName,
-        winnerName: var_winnerName,
-        runnerUp: var_runnerUp,
-        pcWon: var_pcWon,
-        pcScore: var_pcScore,
-        winnerScore: var_winnerScore);
+      awardName: var_awardName,
+      winnerName: var_winnerName,
+      runnerUp: var_runnerUp,
+      pcWon: var_pcWon,
+      pcScore: var_pcScore,
+      winnerScore: var_winnerScore,
+    );
   }
 
   @protected
@@ -2026,9 +2338,10 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_primaryAttr = sse_decode_String(deserializer);
     var var_difficulty = sse_decode_u_8(deserializer);
     return BeatChoiceDto(
-        text: var_text,
-        primaryAttr: var_primaryAttr,
-        difficulty: var_difficulty);
+      text: var_text,
+      primaryAttr: var_primaryAttr,
+      difficulty: var_difficulty,
+    );
   }
 
   @protected
@@ -2046,25 +2359,28 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_goalsAgainst = sse_decode_u_32(deserializer);
     var var_isComplete = sse_decode_bool(deserializer);
     var var_nextBeat = sse_decode_opt_box_autoadd_active_beat_dto(deserializer);
-    var var_finalResult =
-        sse_decode_opt_box_autoadd_match_result_dto(deserializer);
-    var var_gameState =
-        sse_decode_opt_box_autoadd_goat_game_state(deserializer);
+    var var_finalResult = sse_decode_opt_box_autoadd_match_result_dto(
+      deserializer,
+    );
+    var var_gameState = sse_decode_opt_box_autoadd_goat_game_state(
+      deserializer,
+    );
     return BeatOutcomeDto(
-        success: var_success,
-        outcomeText: var_outcomeText,
-        outputDelta: var_outputDelta,
-        goalFor: var_goalFor,
-        goalAgainst: var_goalAgainst,
-        yellowCard: var_yellowCard,
-        redCard: var_redCard,
-        playerOutput: var_playerOutput,
-        goalsFor: var_goalsFor,
-        goalsAgainst: var_goalsAgainst,
-        isComplete: var_isComplete,
-        nextBeat: var_nextBeat,
-        finalResult: var_finalResult,
-        gameState: var_gameState);
+      success: var_success,
+      outcomeText: var_outcomeText,
+      outputDelta: var_outputDelta,
+      goalFor: var_goalFor,
+      goalAgainst: var_goalAgainst,
+      yellowCard: var_yellowCard,
+      redCard: var_redCard,
+      playerOutput: var_playerOutput,
+      goalsFor: var_goalsFor,
+      goalsAgainst: var_goalsAgainst,
+      isComplete: var_isComplete,
+      nextBeat: var_nextBeat,
+      finalResult: var_finalResult,
+      gameState: var_gameState,
+    );
   }
 
   @protected
@@ -2075,28 +2391,32 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
   @protected
   ActiveBeatDto sse_decode_box_autoadd_active_beat_dto(
-      SseDeserializer deserializer) {
+    SseDeserializer deserializer,
+  ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return (sse_decode_active_beat_dto(deserializer));
   }
 
   @protected
   BeatOutcomeDto sse_decode_box_autoadd_beat_outcome_dto(
-      SseDeserializer deserializer) {
+    SseDeserializer deserializer,
+  ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return (sse_decode_beat_outcome_dto(deserializer));
   }
 
   @protected
   GoatGameState sse_decode_box_autoadd_goat_game_state(
-      SseDeserializer deserializer) {
+    SseDeserializer deserializer,
+  ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return (sse_decode_goat_game_state(deserializer));
   }
 
   @protected
   MatchResultDto sse_decode_box_autoadd_match_result_dto(
-      SseDeserializer deserializer) {
+    SseDeserializer deserializer,
+  ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return (sse_decode_match_result_dto(deserializer));
   }
@@ -2116,11 +2436,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_divName = sse_decode_String(deserializer);
     var var_divIdx = sse_decode_u_32(deserializer);
     return ClubDto(
-        clubId: var_clubId,
-        name: var_name,
-        strength: var_strength,
-        divName: var_divName,
-        divIdx: var_divIdx);
+      clubId: var_clubId,
+      name: var_name,
+      strength: var_strength,
+      divName: var_divName,
+      divIdx: var_divIdx,
+    );
   }
 
   @protected
@@ -2130,7 +2451,10 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_name = sse_decode_String(deserializer);
     var var_family = sse_decode_u_8(deserializer);
     return CreationRoleDto(
-        roleId: var_roleId, name: var_name, family: var_family);
+      roleId: var_roleId,
+      name: var_name,
+      family: var_family,
+    );
   }
 
   @protected
@@ -2143,12 +2467,13 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_defending = sse_decode_i_32(deserializer);
     var var_physical = sse_decode_i_32(deserializer);
     return FamilyDto(
-        pace: var_pace,
-        shooting: var_shooting,
-        passing: var_passing,
-        dribbling: var_dribbling,
-        defending: var_defending,
-        physical: var_physical);
+      pace: var_pace,
+      shooting: var_shooting,
+      passing: var_passing,
+      dribbling: var_dribbling,
+      defending: var_defending,
+      physical: var_physical,
+    );
   }
 
   @protected
@@ -2217,59 +2542,60 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_epochDay = sse_decode_u_32(deserializer);
     var var_lastFlashpoints = sse_decode_list_flashpoint_dto(deserializer);
     return GoatGameState(
-        playerName: var_playerName,
-        ageYears: var_ageYears,
-        ageWeeksInYear: var_ageWeeksInYear,
-        energy: var_energy,
-        ovr: var_ovr,
-        injuryWeeks: var_injuryWeeks,
-        position: var_position,
-        clubName: var_clubName,
-        divName: var_divName,
-        nationality: var_nationality,
-        seasonNumber: var_seasonNumber,
-        seasonRound: var_seasonRound,
-        roundsPerSeason: var_roundsPerSeason,
-        form: var_form,
-        seasonGoals: var_seasonGoals,
-        seasonMatches: var_seasonMatches,
-        isSuspended: var_isSuspended,
-        contractSeasonsLeft: var_contractSeasonsLeft,
-        wageAnnual: var_wageAnnual,
-        savings: var_savings,
-        powerLadder: var_powerLadder,
-        businessValue: var_businessValue,
-        bankrupt: var_bankrupt,
-        devInvestLevel: var_devInvestLevel,
-        marketability: var_marketability,
-        sponsorTier: var_sponsorTier,
-        relationships: var_relationships,
-        yellowCardsSeason: var_yellowCardsSeason,
-        disciplineRep: var_disciplineRep,
-        careerGoals: var_careerGoals,
-        careerMatches: var_careerMatches,
-        careerSeasons: var_careerSeasons,
-        leagueTitles: var_leagueTitles,
-        playerOfYearWins: var_playerOfYearWins,
-        sportingRep: var_sportingRep,
-        clubFanRep: var_clubFanRep,
-        characterRep: var_characterRep,
-        lifestyle: var_lifestyle,
-        isRetired: var_isRetired,
-        hasRival: var_hasRival,
-        rivalName: var_rivalName,
-        routineIntensity: var_routineIntensity,
-        routineFocusAttrNames: var_routineFocusAttrNames,
-        lastEvents: var_lastEvents,
-        calendarWeek: var_calendarWeek,
-        calendarWeeks: var_calendarWeeks,
-        calendarWeekLabel: var_calendarWeekLabel,
-        isBreakWeek: var_isBreakWeek,
-        weekFixtures: var_weekFixtures,
-        weekFixturesPlayed: var_weekFixturesPlayed,
-        weekTrainingDone: var_weekTrainingDone,
-        epochDay: var_epochDay,
-        lastFlashpoints: var_lastFlashpoints);
+      playerName: var_playerName,
+      ageYears: var_ageYears,
+      ageWeeksInYear: var_ageWeeksInYear,
+      energy: var_energy,
+      ovr: var_ovr,
+      injuryWeeks: var_injuryWeeks,
+      position: var_position,
+      clubName: var_clubName,
+      divName: var_divName,
+      nationality: var_nationality,
+      seasonNumber: var_seasonNumber,
+      seasonRound: var_seasonRound,
+      roundsPerSeason: var_roundsPerSeason,
+      form: var_form,
+      seasonGoals: var_seasonGoals,
+      seasonMatches: var_seasonMatches,
+      isSuspended: var_isSuspended,
+      contractSeasonsLeft: var_contractSeasonsLeft,
+      wageAnnual: var_wageAnnual,
+      savings: var_savings,
+      powerLadder: var_powerLadder,
+      businessValue: var_businessValue,
+      bankrupt: var_bankrupt,
+      devInvestLevel: var_devInvestLevel,
+      marketability: var_marketability,
+      sponsorTier: var_sponsorTier,
+      relationships: var_relationships,
+      yellowCardsSeason: var_yellowCardsSeason,
+      disciplineRep: var_disciplineRep,
+      careerGoals: var_careerGoals,
+      careerMatches: var_careerMatches,
+      careerSeasons: var_careerSeasons,
+      leagueTitles: var_leagueTitles,
+      playerOfYearWins: var_playerOfYearWins,
+      sportingRep: var_sportingRep,
+      clubFanRep: var_clubFanRep,
+      characterRep: var_characterRep,
+      lifestyle: var_lifestyle,
+      isRetired: var_isRetired,
+      hasRival: var_hasRival,
+      rivalName: var_rivalName,
+      routineIntensity: var_routineIntensity,
+      routineFocusAttrNames: var_routineFocusAttrNames,
+      lastEvents: var_lastEvents,
+      calendarWeek: var_calendarWeek,
+      calendarWeeks: var_calendarWeeks,
+      calendarWeekLabel: var_calendarWeekLabel,
+      isBreakWeek: var_isBreakWeek,
+      weekFixtures: var_weekFixtures,
+      weekFixturesPlayed: var_weekFixturesPlayed,
+      weekTrainingDone: var_weekTrainingDone,
+      epochDay: var_epochDay,
+      lastFlashpoints: var_lastFlashpoints,
+    );
   }
 
   @protected
@@ -2294,12 +2620,13 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_topScorer = sse_decode_String(deserializer);
     var var_topScorerGoals = sse_decode_u_32(deserializer);
     return LeagueSummaryDto(
-        leagueName: var_leagueName,
-        nationName: var_nationName,
-        tier: var_tier,
-        champion: var_champion,
-        topScorer: var_topScorer,
-        topScorerGoals: var_topScorerGoals);
+      leagueName: var_leagueName,
+      nationName: var_nationName,
+      tier: var_tier,
+      champion: var_champion,
+      topScorer: var_topScorer,
+      topScorerGoals: var_topScorerGoals,
+    );
   }
 
   @protected
@@ -2320,12 +2647,13 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_characterRep = sse_decode_i_32(deserializer);
     var var_clubFanRep = sse_decode_i_32(deserializer);
     return LegacyDto(
-        axes: var_axes,
-        rankings: var_rankings,
-        reputationLabel: var_reputationLabel,
-        sportingRep: var_sportingRep,
-        characterRep: var_characterRep,
-        clubFanRep: var_clubFanRep);
+      axes: var_axes,
+      rankings: var_rankings,
+      reputationLabel: var_reputationLabel,
+      sportingRep: var_sportingRep,
+      characterRep: var_characterRep,
+      clubFanRep: var_clubFanRep,
+    );
   }
 
   @protected
@@ -2366,7 +2694,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
   @protected
   List<BeatChoiceDto> sse_decode_list_beat_choice_dto(
-      SseDeserializer deserializer) {
+    SseDeserializer deserializer,
+  ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
 
     var len_ = sse_decode_i_32(deserializer);
@@ -2391,7 +2720,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
   @protected
   List<CreationRoleDto> sse_decode_list_creation_role_dto(
-      SseDeserializer deserializer) {
+    SseDeserializer deserializer,
+  ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
 
     var len_ = sse_decode_i_32(deserializer);
@@ -2404,7 +2734,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
   @protected
   List<FlashpointDto> sse_decode_list_flashpoint_dto(
-      SseDeserializer deserializer) {
+    SseDeserializer deserializer,
+  ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
 
     var len_ = sse_decode_i_32(deserializer);
@@ -2417,7 +2748,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
   @protected
   List<LeagueSummaryDto> sse_decode_list_league_summary_dto(
-      SseDeserializer deserializer) {
+    SseDeserializer deserializer,
+  ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
 
     var len_ = sse_decode_i_32(deserializer);
@@ -2430,7 +2762,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
   @protected
   List<LegacyAxisDto> sse_decode_list_legacy_axis_dto(
-      SseDeserializer deserializer) {
+    SseDeserializer deserializer,
+  ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
 
     var len_ = sse_decode_i_32(deserializer);
@@ -2443,7 +2776,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
   @protected
   List<PantheonEntryDto> sse_decode_list_pantheon_entry_dto(
-      SseDeserializer deserializer) {
+    SseDeserializer deserializer,
+  ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
 
     var len_ = sse_decode_i_32(deserializer);
@@ -2508,7 +2842,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
   @protected
   List<SchoolRankingDto> sse_decode_list_school_ranking_dto(
-      SseDeserializer deserializer) {
+    SseDeserializer deserializer,
+  ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
 
     var len_ = sse_decode_i_32(deserializer);
@@ -2521,7 +2856,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
   @protected
   List<SchoolVerdictDto> sse_decode_list_school_verdict_dto(
-      SseDeserializer deserializer) {
+    SseDeserializer deserializer,
+  ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
 
     var len_ = sse_decode_i_32(deserializer);
@@ -2534,7 +2870,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
   @protected
   List<TableRowDto> sse_decode_list_table_row_dto(
-      SseDeserializer deserializer) {
+    SseDeserializer deserializer,
+  ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
 
     var len_ = sse_decode_i_32(deserializer);
@@ -2547,7 +2884,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
   @protected
   List<TransferOfferDto> sse_decode_list_transfer_offer_dto(
-      SseDeserializer deserializer) {
+    SseDeserializer deserializer,
+  ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
 
     var len_ = sse_decode_i_32(deserializer);
@@ -2560,7 +2898,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
   @protected
   List<WeekFixtureDto> sse_decode_list_week_fixture_dto(
-      SseDeserializer deserializer) {
+    SseDeserializer deserializer,
+  ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
 
     var len_ = sse_decode_i_32(deserializer);
@@ -2582,18 +2921,31 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_yellowCards = sse_decode_u_32(deserializer);
     var var_redCard = sse_decode_bool(deserializer);
     return MatchResultDto(
-        playerOutput: var_playerOutput,
-        goalsFor: var_goalsFor,
-        goalsAgainst: var_goalsAgainst,
-        ratingLabel: var_ratingLabel,
-        moments: var_moments,
-        yellowCards: var_yellowCards,
-        redCard: var_redCard);
+      playerOutput: var_playerOutput,
+      goalsFor: var_goalsFor,
+      goalsAgainst: var_goalsAgainst,
+      ratingLabel: var_ratingLabel,
+      moments: var_moments,
+      yellowCards: var_yellowCards,
+      redCard: var_redCard,
+    );
+  }
+
+  @protected
+  String? sse_decode_opt_String(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    if (sse_decode_bool(deserializer)) {
+      return (sse_decode_String(deserializer));
+    } else {
+      return null;
+    }
   }
 
   @protected
   ActiveBeatDto? sse_decode_opt_box_autoadd_active_beat_dto(
-      SseDeserializer deserializer) {
+    SseDeserializer deserializer,
+  ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
 
     if (sse_decode_bool(deserializer)) {
@@ -2605,7 +2957,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
   @protected
   BeatOutcomeDto? sse_decode_opt_box_autoadd_beat_outcome_dto(
-      SseDeserializer deserializer) {
+    SseDeserializer deserializer,
+  ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
 
     if (sse_decode_bool(deserializer)) {
@@ -2617,7 +2970,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
   @protected
   GoatGameState? sse_decode_opt_box_autoadd_goat_game_state(
-      SseDeserializer deserializer) {
+    SseDeserializer deserializer,
+  ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
 
     if (sse_decode_bool(deserializer)) {
@@ -2629,7 +2983,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
   @protected
   MatchResultDto? sse_decode_opt_box_autoadd_match_result_dto(
-      SseDeserializer deserializer) {
+    SseDeserializer deserializer,
+  ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
 
     if (sse_decode_bool(deserializer)) {
@@ -2660,12 +3015,13 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_peakOvr = sse_decode_u_8(deserializer);
     var var_ballonDors = sse_decode_u_32(deserializer);
     return PantheonEntryDto(
-        name: var_name,
-        nationName: var_nationName,
-        debutYear: var_debutYear,
-        finalYear: var_finalYear,
-        peakOvr: var_peakOvr,
-        ballonDors: var_ballonDors);
+      name: var_name,
+      nationName: var_nationName,
+      debutYear: var_debutYear,
+      finalYear: var_finalYear,
+      peakOvr: var_peakOvr,
+      ballonDors: var_ballonDors,
+    );
   }
 
   @protected
@@ -2679,19 +3035,21 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_titles = sse_decode_u_32(deserializer);
     var var_isRival = sse_decode_bool(deserializer);
     return PeerDto(
-        name: var_name,
-        nationality: var_nationality,
-        careerGoals: var_careerGoals,
-        careerMatches: var_careerMatches,
-        avgOutput: var_avgOutput,
-        titles: var_titles,
-        isRival: var_isRival);
+      name: var_name,
+      nationality: var_nationality,
+      careerGoals: var_careerGoals,
+      careerMatches: var_careerMatches,
+      avgOutput: var_avgOutput,
+      titles: var_titles,
+      isRival: var_isRival,
+    );
   }
 
   @protected
   (GoatGameState, MatchResultDto)
-      sse_decode_record_goat_game_state_match_result_dto(
-          SseDeserializer deserializer) {
+  sse_decode_record_goat_game_state_match_result_dto(
+    SseDeserializer deserializer,
+  ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var var_field0 = sse_decode_goat_game_state(deserializer);
     var var_field1 = sse_decode_match_result_dto(deserializer);
@@ -2707,11 +3065,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_peerGoals = sse_decode_u_32(deserializer);
     var var_peerTitles = sse_decode_u_32(deserializer);
     return RivalVerdictDto(
-        hasRival: var_hasRival,
-        weakEra: var_weakEra,
-        name: var_name,
-        peerGoals: var_peerGoals,
-        peerTitles: var_peerTitles);
+      hasRival: var_hasRival,
+      weakEra: var_weakEra,
+      name: var_name,
+      peerGoals: var_peerGoals,
+      peerTitles: var_peerTitles,
+    );
   }
 
   @protected
@@ -2721,7 +3080,10 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_rating = sse_decode_i_32(deserializer);
     var var_familiarity = sse_decode_String(deserializer);
     return RoleDto(
-        name: var_name, rating: var_rating, familiarity: var_familiarity);
+      name: var_name,
+      rating: var_rating,
+      familiarity: var_familiarity,
+    );
   }
 
   @protected
@@ -2733,11 +3095,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_rank = sse_decode_u_32(deserializer);
     var var_total = sse_decode_u_32(deserializer);
     return SchoolRankingDto(
-        schoolName: var_schoolName,
-        schoolTagline: var_schoolTagline,
-        score: var_score,
-        rank: var_rank,
-        total: var_total);
+      schoolName: var_schoolName,
+      schoolTagline: var_schoolTagline,
+      score: var_score,
+      rank: var_rank,
+      total: var_total,
+    );
   }
 
   @protected
@@ -2747,7 +3110,10 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_score = sse_decode_i_32(deserializer);
     var var_rank = sse_decode_usize(deserializer);
     return SchoolVerdictDto(
-        school: var_school, score: var_score, rank: var_rank);
+      school: var_school,
+      score: var_score,
+      rank: var_rank,
+    );
   }
 
   @protected
@@ -2764,16 +3130,17 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_points = sse_decode_u_32(deserializer);
     var var_isPlayerClub = sse_decode_bool(deserializer);
     return TableRowDto(
-        position: var_position,
-        clubName: var_clubName,
-        played: var_played,
-        won: var_won,
-        drawn: var_drawn,
-        lost: var_lost,
-        goalsFor: var_goalsFor,
-        goalsAgainst: var_goalsAgainst,
-        points: var_points,
-        isPlayerClub: var_isPlayerClub);
+      position: var_position,
+      clubName: var_clubName,
+      played: var_played,
+      won: var_won,
+      drawn: var_drawn,
+      lost: var_lost,
+      goalsFor: var_goalsFor,
+      goalsAgainst: var_goalsAgainst,
+      points: var_points,
+      isPlayerClub: var_isPlayerClub,
+    );
   }
 
   @protected
@@ -2786,12 +3153,13 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_length = sse_decode_u_32(deserializer);
     var var_strength = sse_decode_u_8(deserializer);
     return TransferOfferDto(
-        clubId: var_clubId,
-        clubName: var_clubName,
-        divName: var_divName,
-        wage: var_wage,
-        length: var_length,
-        strength: var_strength);
+      clubId: var_clubId,
+      clubName: var_clubName,
+      divName: var_divName,
+      wage: var_wage,
+      length: var_length,
+      strength: var_strength,
+    );
   }
 
   @protected
@@ -2803,11 +3171,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_history = sse_decode_list_String(deserializer);
     var var_done = sse_decode_bool(deserializer);
     return TrialView(
-        title: var_title,
-        cue: var_cue,
-        choices: var_choices,
-        history: var_history,
-        done: var_done);
+      title: var_title,
+      cue: var_cue,
+      choices: var_choices,
+      history: var_history,
+      done: var_done,
+    );
   }
 
   @protected
@@ -2850,13 +3219,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_played = sse_decode_bool(deserializer);
     var var_date = sse_decode_String(deserializer);
     return WeekFixtureDto(
-        round: var_round,
-        calendarWeek: var_calendarWeek,
-        opponent: var_opponent,
-        oppStrength: var_oppStrength,
-        isHome: var_isHome,
-        played: var_played,
-        date: var_date);
+      round: var_round,
+      calendarWeek: var_calendarWeek,
+      opponent: var_opponent,
+      oppStrength: var_oppStrength,
+      isHome: var_isHome,
+      played: var_played,
+      date: var_date,
+    );
   }
 
   @protected
@@ -2867,7 +3237,9 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
   @protected
   void sse_encode_active_beat_dto(
-      ActiveBeatDto self, SseSerializer serializer) {
+    ActiveBeatDto self,
+    SseSerializer serializer,
+  ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_opt_box_autoadd_u_8(self.pitchZone, serializer);
     sse_encode_String(self.situation, serializer);
@@ -2906,7 +3278,9 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
   @protected
   void sse_encode_beat_choice_dto(
-      BeatChoiceDto self, SseSerializer serializer) {
+    BeatChoiceDto self,
+    SseSerializer serializer,
+  ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_String(self.text, serializer);
     sse_encode_String(self.primaryAttr, serializer);
@@ -2915,7 +3289,9 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
   @protected
   void sse_encode_beat_outcome_dto(
-      BeatOutcomeDto self, SseSerializer serializer) {
+    BeatOutcomeDto self,
+    SseSerializer serializer,
+  ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_bool(self.success, serializer);
     sse_encode_String(self.outcomeText, serializer);
@@ -2941,28 +3317,36 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
   @protected
   void sse_encode_box_autoadd_active_beat_dto(
-      ActiveBeatDto self, SseSerializer serializer) {
+    ActiveBeatDto self,
+    SseSerializer serializer,
+  ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_active_beat_dto(self, serializer);
   }
 
   @protected
   void sse_encode_box_autoadd_beat_outcome_dto(
-      BeatOutcomeDto self, SseSerializer serializer) {
+    BeatOutcomeDto self,
+    SseSerializer serializer,
+  ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_beat_outcome_dto(self, serializer);
   }
 
   @protected
   void sse_encode_box_autoadd_goat_game_state(
-      GoatGameState self, SseSerializer serializer) {
+    GoatGameState self,
+    SseSerializer serializer,
+  ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_goat_game_state(self, serializer);
   }
 
   @protected
   void sse_encode_box_autoadd_match_result_dto(
-      MatchResultDto self, SseSerializer serializer) {
+    MatchResultDto self,
+    SseSerializer serializer,
+  ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_match_result_dto(self, serializer);
   }
@@ -2985,7 +3369,9 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
   @protected
   void sse_encode_creation_role_dto(
-      CreationRoleDto self, SseSerializer serializer) {
+    CreationRoleDto self,
+    SseSerializer serializer,
+  ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_u_8(self.roleId, serializer);
     sse_encode_String(self.name, serializer);
@@ -3013,7 +3399,9 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
   @protected
   void sse_encode_goat_game_state(
-      GoatGameState self, SseSerializer serializer) {
+    GoatGameState self,
+    SseSerializer serializer,
+  ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_String(self.playerName, serializer);
     sse_encode_u_32(self.ageYears, serializer);
@@ -3084,7 +3472,9 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
   @protected
   void sse_encode_league_summary_dto(
-      LeagueSummaryDto self, SseSerializer serializer) {
+    LeagueSummaryDto self,
+    SseSerializer serializer,
+  ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_String(self.leagueName, serializer);
     sse_encode_String(self.nationName, serializer);
@@ -3096,7 +3486,9 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
   @protected
   void sse_encode_legacy_axis_dto(
-      LegacyAxisDto self, SseSerializer serializer) {
+    LegacyAxisDto self,
+    SseSerializer serializer,
+  ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_String(self.name, serializer);
     sse_encode_i_32(self.value, serializer);
@@ -3133,7 +3525,9 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
   @protected
   void sse_encode_list_award_dto(
-      List<AwardDto> self, SseSerializer serializer) {
+    List<AwardDto> self,
+    SseSerializer serializer,
+  ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_i_32(self.length, serializer);
     for (final item in self) {
@@ -3143,7 +3537,9 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
   @protected
   void sse_encode_list_beat_choice_dto(
-      List<BeatChoiceDto> self, SseSerializer serializer) {
+    List<BeatChoiceDto> self,
+    SseSerializer serializer,
+  ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_i_32(self.length, serializer);
     for (final item in self) {
@@ -3162,7 +3558,9 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
   @protected
   void sse_encode_list_creation_role_dto(
-      List<CreationRoleDto> self, SseSerializer serializer) {
+    List<CreationRoleDto> self,
+    SseSerializer serializer,
+  ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_i_32(self.length, serializer);
     for (final item in self) {
@@ -3172,7 +3570,9 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
   @protected
   void sse_encode_list_flashpoint_dto(
-      List<FlashpointDto> self, SseSerializer serializer) {
+    List<FlashpointDto> self,
+    SseSerializer serializer,
+  ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_i_32(self.length, serializer);
     for (final item in self) {
@@ -3182,7 +3582,9 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
   @protected
   void sse_encode_list_league_summary_dto(
-      List<LeagueSummaryDto> self, SseSerializer serializer) {
+    List<LeagueSummaryDto> self,
+    SseSerializer serializer,
+  ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_i_32(self.length, serializer);
     for (final item in self) {
@@ -3192,7 +3594,9 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
   @protected
   void sse_encode_list_legacy_axis_dto(
-      List<LegacyAxisDto> self, SseSerializer serializer) {
+    List<LegacyAxisDto> self,
+    SseSerializer serializer,
+  ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_i_32(self.length, serializer);
     for (final item in self) {
@@ -3202,7 +3606,9 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
   @protected
   void sse_encode_list_pantheon_entry_dto(
-      List<PantheonEntryDto> self, SseSerializer serializer) {
+    List<PantheonEntryDto> self,
+    SseSerializer serializer,
+  ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_i_32(self.length, serializer);
     for (final item in self) {
@@ -3221,16 +3627,21 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
   @protected
   void sse_encode_list_prim_i_32_loose(
-      List<int> self, SseSerializer serializer) {
+    List<int> self,
+    SseSerializer serializer,
+  ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_i_32(self.length, serializer);
-    serializer.buffer
-        .putInt32List(self is Int32List ? self : Int32List.fromList(self));
+    serializer.buffer.putInt32List(
+      self is Int32List ? self : Int32List.fromList(self),
+    );
   }
 
   @protected
   void sse_encode_list_prim_i_32_strict(
-      Int32List self, SseSerializer serializer) {
+    Int32List self,
+    SseSerializer serializer,
+  ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_i_32(self.length, serializer);
     serializer.buffer.putInt32List(self);
@@ -3238,16 +3649,21 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
   @protected
   void sse_encode_list_prim_u_8_loose(
-      List<int> self, SseSerializer serializer) {
+    List<int> self,
+    SseSerializer serializer,
+  ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_i_32(self.length, serializer);
-    serializer.buffer
-        .putUint8List(self is Uint8List ? self : Uint8List.fromList(self));
+    serializer.buffer.putUint8List(
+      self is Uint8List ? self : Uint8List.fromList(self),
+    );
   }
 
   @protected
   void sse_encode_list_prim_u_8_strict(
-      Uint8List self, SseSerializer serializer) {
+    Uint8List self,
+    SseSerializer serializer,
+  ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_i_32(self.length, serializer);
     serializer.buffer.putUint8List(self);
@@ -3264,7 +3680,9 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
   @protected
   void sse_encode_list_school_ranking_dto(
-      List<SchoolRankingDto> self, SseSerializer serializer) {
+    List<SchoolRankingDto> self,
+    SseSerializer serializer,
+  ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_i_32(self.length, serializer);
     for (final item in self) {
@@ -3274,7 +3692,9 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
   @protected
   void sse_encode_list_school_verdict_dto(
-      List<SchoolVerdictDto> self, SseSerializer serializer) {
+    List<SchoolVerdictDto> self,
+    SseSerializer serializer,
+  ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_i_32(self.length, serializer);
     for (final item in self) {
@@ -3284,7 +3704,9 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
   @protected
   void sse_encode_list_table_row_dto(
-      List<TableRowDto> self, SseSerializer serializer) {
+    List<TableRowDto> self,
+    SseSerializer serializer,
+  ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_i_32(self.length, serializer);
     for (final item in self) {
@@ -3294,7 +3716,9 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
   @protected
   void sse_encode_list_transfer_offer_dto(
-      List<TransferOfferDto> self, SseSerializer serializer) {
+    List<TransferOfferDto> self,
+    SseSerializer serializer,
+  ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_i_32(self.length, serializer);
     for (final item in self) {
@@ -3304,7 +3728,9 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
   @protected
   void sse_encode_list_week_fixture_dto(
-      List<WeekFixtureDto> self, SseSerializer serializer) {
+    List<WeekFixtureDto> self,
+    SseSerializer serializer,
+  ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_i_32(self.length, serializer);
     for (final item in self) {
@@ -3314,7 +3740,9 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
   @protected
   void sse_encode_match_result_dto(
-      MatchResultDto self, SseSerializer serializer) {
+    MatchResultDto self,
+    SseSerializer serializer,
+  ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_i_32(self.playerOutput, serializer);
     sse_encode_u_32(self.goalsFor, serializer);
@@ -3326,8 +3754,20 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_opt_String(String? self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    sse_encode_bool(self != null, serializer);
+    if (self != null) {
+      sse_encode_String(self, serializer);
+    }
+  }
+
+  @protected
   void sse_encode_opt_box_autoadd_active_beat_dto(
-      ActiveBeatDto? self, SseSerializer serializer) {
+    ActiveBeatDto? self,
+    SseSerializer serializer,
+  ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
 
     sse_encode_bool(self != null, serializer);
@@ -3338,7 +3778,9 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
   @protected
   void sse_encode_opt_box_autoadd_beat_outcome_dto(
-      BeatOutcomeDto? self, SseSerializer serializer) {
+    BeatOutcomeDto? self,
+    SseSerializer serializer,
+  ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
 
     sse_encode_bool(self != null, serializer);
@@ -3349,7 +3791,9 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
   @protected
   void sse_encode_opt_box_autoadd_goat_game_state(
-      GoatGameState? self, SseSerializer serializer) {
+    GoatGameState? self,
+    SseSerializer serializer,
+  ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
 
     sse_encode_bool(self != null, serializer);
@@ -3360,7 +3804,9 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
   @protected
   void sse_encode_opt_box_autoadd_match_result_dto(
-      MatchResultDto? self, SseSerializer serializer) {
+    MatchResultDto? self,
+    SseSerializer serializer,
+  ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
 
     sse_encode_bool(self != null, serializer);
@@ -3381,7 +3827,9 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
   @protected
   void sse_encode_pantheon_entry_dto(
-      PantheonEntryDto self, SseSerializer serializer) {
+    PantheonEntryDto self,
+    SseSerializer serializer,
+  ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_String(self.name, serializer);
     sse_encode_String(self.nationName, serializer);
@@ -3405,7 +3853,9 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
   @protected
   void sse_encode_record_goat_game_state_match_result_dto(
-      (GoatGameState, MatchResultDto) self, SseSerializer serializer) {
+    (GoatGameState, MatchResultDto) self,
+    SseSerializer serializer,
+  ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_goat_game_state(self.$1, serializer);
     sse_encode_match_result_dto(self.$2, serializer);
@@ -3413,7 +3863,9 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
   @protected
   void sse_encode_rival_verdict_dto(
-      RivalVerdictDto self, SseSerializer serializer) {
+    RivalVerdictDto self,
+    SseSerializer serializer,
+  ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_bool(self.hasRival, serializer);
     sse_encode_bool(self.weakEra, serializer);
@@ -3432,7 +3884,9 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
   @protected
   void sse_encode_school_ranking_dto(
-      SchoolRankingDto self, SseSerializer serializer) {
+    SchoolRankingDto self,
+    SseSerializer serializer,
+  ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_String(self.schoolName, serializer);
     sse_encode_String(self.schoolTagline, serializer);
@@ -3443,7 +3897,9 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
   @protected
   void sse_encode_school_verdict_dto(
-      SchoolVerdictDto self, SseSerializer serializer) {
+    SchoolVerdictDto self,
+    SseSerializer serializer,
+  ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_String(self.school, serializer);
     sse_encode_i_32(self.score, serializer);
@@ -3467,7 +3923,9 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
   @protected
   void sse_encode_transfer_offer_dto(
-      TransferOfferDto self, SseSerializer serializer) {
+    TransferOfferDto self,
+    SseSerializer serializer,
+  ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_u_32(self.clubId, serializer);
     sse_encode_String(self.clubName, serializer);
@@ -3518,7 +3976,9 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
   @protected
   void sse_encode_week_fixture_dto(
-      WeekFixtureDto self, SseSerializer serializer) {
+    WeekFixtureDto self,
+    SseSerializer serializer,
+  ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_u_32(self.round, serializer);
     sse_encode_u_32(self.calendarWeek, serializer);

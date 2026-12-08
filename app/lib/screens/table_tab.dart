@@ -30,41 +30,58 @@ class TableTab extends ConsumerWidget {
                 style: Theme.of(context).textTheme.titleLarge,
               ),
             ),
-            SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: DataTable(
-                horizontalMargin: 10,
-                columnSpacing: 16,
-                columns: const [
-                  DataColumn(label: Text('#')),
-                  DataColumn(label: Text('Club')),
-                  DataColumn(label: Text('Pts')),
-                  DataColumn(label: Text('P')),
-                  DataColumn(label: Text('W')),
-                  DataColumn(label: Text('D')),
-                  DataColumn(label: Text('L')),
-                  DataColumn(label: Text('GD')),
-                ],
-                rows: [
-                  for (final r in rows)
-                    DataRow(
-                      color: r.is_player_club
-                          ? WidgetStateProperty.all(
-                              coral.withValues(alpha: 0.15),
-                            )
-                          : null,
-                      cells: [
-                        DataCell(Text('${r.position}')),
-                        DataCell(Text(r.club_name)),
-                        DataCell(Text('${r.points}')),
-                        DataCell(Text('${r.played}')),
-                        DataCell(Text('${r.won}')),
-                        DataCell(Text('${r.drawn}')),
-                        DataCell(Text('${r.lost}')),
-                        DataCell(Text('${r.goal_difference}')),
+            Card(
+              margin: EdgeInsets.zero,
+              clipBehavior: Clip.antiAlias,
+              child: LayoutBuilder(
+                builder: (context, bounds) => SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(minWidth: bounds.maxWidth),
+                    child: DataTable(
+                      dataTextStyle: Theme.of(context).textTheme.bodySmall,
+                      horizontalMargin: 12,
+                      columnSpacing: 16,
+                      columns: const [
+                        DataColumn(numeric: true, label: Text('#')),
+                        DataColumn(label: Text('Club')),
+                        DataColumn(numeric: true, label: Text('Pts')),
+                        DataColumn(numeric: true, label: Text('P')),
+                        DataColumn(numeric: true, label: Text('W')),
+                        DataColumn(numeric: true, label: Text('D')),
+                        DataColumn(numeric: true, label: Text('L')),
+                        DataColumn(numeric: true, label: Text('GD')),
+                      ],
+                      rows: [
+                        for (final r in rows)
+                          DataRow(
+                            color: r.is_player_club
+                                ? WidgetStateProperty.all(
+                                    CareerPalette.selected,
+                                  )
+                                : null,
+                            cells: [
+                              DataCell(Text('${r.position}')),
+                              DataCell(
+                                Text(
+                                  r.club_name,
+                                  style: r.is_player_club
+                                      ? Theme.of(context).textTheme.titleMedium
+                                      : null,
+                                ),
+                              ),
+                              DataCell(Text('${r.points}')),
+                              DataCell(Text('${r.played}')),
+                              DataCell(Text('${r.won}')),
+                              DataCell(Text('${r.drawn}')),
+                              DataCell(Text('${r.lost}')),
+                              DataCell(Text('${r.goal_difference}')),
+                            ],
+                          ),
                       ],
                     ),
-                ],
+                  ),
+                ),
               ),
             ),
           ],

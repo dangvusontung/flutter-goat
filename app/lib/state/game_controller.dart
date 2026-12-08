@@ -103,6 +103,7 @@ class GameController extends Notifier<ControllerState> {
     mutating: false,
   ).then((v) => v ?? false);
 
+  Future<List<String>> listNationalities() => _bridge.listNationalities();
   Future<List<ClubDto>> listClubs(int seed) => _bridge.listClubs(seed);
 
   Future<List<CreationRole>> listRolesForCreation() => _bridge.listRolesForCreation();
@@ -125,9 +126,10 @@ class GameController extends Notifier<ControllerState> {
     int seed, {
     int lifestyle = 1,
     int? primaryRole,
+    String? nationality,
   }) async {
     final s = await _run(
-      () => _bridge.newGame(playerName, position, clubId, seed, lifestyle, primaryRole: primaryRole),
+      () => _bridge.newGame(playerName, position, clubId, seed, lifestyle, primaryRole: primaryRole, nationality: nationality),
     );
     if (s != null) state = state.copyWith(snapshot: s);
   }

@@ -1,3 +1,4 @@
+import 'pitch_log.dart';
 import 'career_theme.dart';
 import 'dart:async' show unawaited;
 
@@ -15,6 +16,7 @@ import 'state/game_controller.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  unawaited(pitchLog('app_start'));
   // The native library only exists off-web; web/tests run the MockBridge
   // (tests override bridgeProvider and never call RustLib.init).
   if (!kIsWeb) {

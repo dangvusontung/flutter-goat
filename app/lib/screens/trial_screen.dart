@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import '../career_theme.dart';
 import '../src/rust/api.dart' as rust;
 
 class TrialScreen extends StatefulWidget {
@@ -126,11 +127,15 @@ class _TrialScreenState extends State<TrialScreen> with WidgetsBindingObserver {
               constraints: const BoxConstraints(maxWidth: 560),
               child: ListView(
                 key: ValueKey(rev),
-                padding: const EdgeInsets.all(18),
+                padding: const EdgeInsets.all(16),
                 children: [
                   if (v == null) ...[
-                    const Text(
-                      'Dùng dữ liệu mẫu. Kết quả không ghi vào sự nghiệp.',
+                    const CareerBanner(
+                      caption: 'CHƠI THỬ P0',
+                      actionArt: true,
+                      child: Text(
+                        'Dùng dữ liệu mẫu. Kết quả không ghi vào sự nghiệp.',
+                      ),
                     ),
                     const SizedBox(height: 16),
                     OutlinedButton.icon(
@@ -139,7 +144,7 @@ class _TrialScreenState extends State<TrialScreen> with WidgetsBindingObserver {
                       label: const Text('Đàm phán hợp đồng'),
                     ),
                     const Divider(height: 36),
-                    Text('Trận 15 phút', style: theme.textTheme.headlineSmall),
+                    Text('Trận 15 phút', style: theme.textTheme.titleLarge),
                     SwitchListTile(
                       title: Text(short ? 'Phối hợp ngắn' : 'Đá trực diện'),
                       value: short,
@@ -177,10 +182,14 @@ class _TrialScreenState extends State<TrialScreen> with WidgetsBindingObserver {
                       child: const Text('Bắt đầu trận'),
                     ),
                   ] else ...[
-                    Text(v.title, style: theme.textTheme.headlineSmall),
+                    CareerBanner(
+                      caption: match ? 'TRẬN 15 PHÚT' : 'ĐÀM PHÁN HỢP ĐỒNG',
+                      actionArt: match,
+                      child: Text(v.title, style: theme.textTheme.titleLarge),
+                    ),
                     if (match && !v.done)
                       Wrap(
-                        spacing: 12,
+                        spacing: 8,
                         children: [
                           FilterChip(
                             label: const Text('Tua nhanh'),
@@ -203,7 +212,7 @@ class _TrialScreenState extends State<TrialScreen> with WidgetsBindingObserver {
                     if (v.cue.isNotEmpty)
                       Card(
                         child: Padding(
-                          padding: const EdgeInsets.all(14),
+                          padding: const EdgeInsets.all(16),
                           child: Text(
                             v.cue,
                             style: theme.textTheme.titleMedium,

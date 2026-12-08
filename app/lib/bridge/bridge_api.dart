@@ -30,9 +30,10 @@ abstract class BridgeApi {
 
   /// Bridge fn: `list_clubs(seed) -> List<ClubDto>`.
   Future<List<ClubDto>> listClubs(int seed);
+  Future<List<String>> listNationalities();
   Future<List<CreationRole>> listRolesForCreation();
 
-  /// Bridge fn: `new_game(player_name, position, club_id, seed, lifestyle)`.
+  /// Bridge fn: `new_game_with_nationality(player_name, position, club_id, seed, lifestyle, primary_role, nationality)`.
   /// `position` is the u8 index 0-7 of ST/W/WM/CAM/CM/DM/FB/CB.
   /// `seed` is a u64; `lifestyle` is ignored by the core (FFI compat) — pass 1.
   Future<GoatGameState> newGame(
@@ -40,7 +41,7 @@ abstract class BridgeApi {
     int position,
     int clubId,
     int seed,
-    int lifestyle, {int? primaryRole}
+    int lifestyle, {int? primaryRole, String? nationality}
   );
 
   /// Bridge fn: `get_attributes() -> List<AttrDto>`.

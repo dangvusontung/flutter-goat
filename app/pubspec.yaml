@@ -73,6 +73,8 @@ flutter:
     - assets/fonts/lilitaone.txt
     - assets/fonts/nunito.txt
     - assets/beats.json
+    - assets/nationalities.txt
+    - assets/nationality_display.json
     - assets/career/
 
   # To add assets to your application, add an assets section, like this:

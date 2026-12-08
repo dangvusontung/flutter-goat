@@ -54,62 +54,75 @@ class _TrainTabState extends ConsumerState<TrainTab> {
               const SizedBox(height: 8),
               Text(
                 'Energy ${snap.energy} · Training ${snap.week_training_done ? 'done' : 'not done'}',
+                style: Theme.of(context).textTheme.bodySmall,
               ),
             ],
           ),
         ),
         const SizedBox(height: 6),
-        Text('Routine', style: Theme.of(context).textTheme.titleMedium),
-        FutureBuilder<List<AttrDto>>(
-          future: controller.getAttributes(),
-          builder: (context, s) {
-            final attrs = s.data;
-            if (attrs == null) return const LinearProgressIndicator();
-            if (!_routineLoaded && attrs.isNotEmpty) {
-              _routine = {attrs.first.attr_id};
-              _routineLoaded = true;
-            }
-            return Wrap(
-              spacing: 8,
+        Card(
+          margin: EdgeInsets.zero,
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                for (final a in attrs)
-                  FilterChip(
-                    label: Text(a.name),
-                    selected: _routine.contains(a.attr_id),
-                    onSelected: state.busy
-                        ? null
-                        : (sel) => setState(
-                            () => sel
-                                ? _routine.add(a.attr_id)
-                                : _routine.remove(a.attr_id),
+                Text('Routine', style: Theme.of(context).textTheme.titleMedium),
+                FutureBuilder<List<AttrDto>>(
+                  future: controller.getAttributes(),
+                  builder: (context, s) {
+                    final attrs = s.data;
+                    if (attrs == null) return const LinearProgressIndicator();
+                    if (!_routineLoaded && attrs.isNotEmpty) {
+                      _routine = {attrs.first.attr_id};
+                      _routineLoaded = true;
+                    }
+                    return Wrap(
+                      spacing: 8,
+                      runSpacing: 4,
+                      children: [
+                        for (final a in attrs)
+                          FilterChip(
+                            label: Text(a.name),
+                            selected: _routine.contains(a.attr_id),
+                            onSelected: state.busy
+                                ? null
+                                : (sel) => setState(
+                                    () => sel
+                                        ? _routine.add(a.attr_id)
+                                        : _routine.remove(a.attr_id),
+                                  ),
                           ),
-                  ),
-              ],
-            );
-          },
-        ),
-        const SizedBox(height: 8),
-        SegmentedButton<int>(
-          showSelectedIcon: false,
-          segments: const [
-            ButtonSegment(value: 0, label: Text('Light')),
-            ButtonSegment(value: 1, label: Text('Normal')),
-            ButtonSegment(value: 2, label: Text('Heavy')),
-          ],
-          selected: {_intensity},
-          onSelectionChanged: state.busy
-              ? null
-              : (v) => setState(() => _intensity = v.first),
-        ),
-        const SizedBox(height: 8),
-        OutlinedButton(
-          onPressed: state.busy || _routine.isEmpty
-              ? null
-              : () => controller.setRoutine(
-                  _routine.toList()..sort(),
-                  _intensity,
+                      ],
+                    );
+                  },
                 ),
-          child: const CareerLabel('train', Text('Set routine')),
+                const SizedBox(height: 8),
+                SegmentedButton<int>(
+                  showSelectedIcon: false,
+                  segments: const [
+                    ButtonSegment(value: 0, label: Text('Light')),
+                    ButtonSegment(value: 1, label: Text('Normal')),
+                    ButtonSegment(value: 2, label: Text('Heavy')),
+                  ],
+                  selected: {_intensity},
+                  onSelectionChanged: state.busy
+                      ? null
+                      : (v) => setState(() => _intensity = v.first),
+                ),
+                const SizedBox(height: 8),
+                OutlinedButton(
+                  onPressed: state.busy || _routine.isEmpty
+                      ? null
+                      : () => controller.setRoutine(
+                          _routine.toList()..sort(),
+                          _intensity,
+                        ),
+                  child: const CareerLabel('train', Text('Set routine')),
+                ),
+              ],
+            ),
+          ),
         ),
         const Divider(height: 32),
         if (snap.season_complete) ...[

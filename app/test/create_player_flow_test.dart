@@ -30,24 +30,54 @@ void main() {
     await tester.tap(find.text('New Career'));
     await tester.pumpAndSettle();
 
-    // The club list must actually load (this was the stuck spinner).
-    expect(find.byType(DropdownButtonFormField<int>), findsNWidgets(3));
-    expect(find.text('Begin Career'), findsOneWidget);
+    Future<void> pressStep(String label) async {
+      await tester.ensureVisible(find.text(label));
+      await tester.tap(find.text(label));
+      await tester.pumpAndSettle();
+    }
 
     final name = find.byType(TextFormField);
     expect(tester.widget<TextFormField>(name).controller!.text, isEmpty);
     await tester.enterText(name, '   ');
-    await tester.ensureVisible(find.text('Begin Career'));
-    await tester.tap(find.text('Begin Career'));
+    await tester.ensureVisible(find.text('Next'));
+    await tester.tap(find.text('Next'));
     await tester.pumpAndSettle();
     expect(find.text('Enter a player name'), findsOneWidget);
     await tester.enterText(name, '  Nguyễn Minh  ');
+    await pressStep('Asia');
     await tester.pumpAndSettle();
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Search countries'),
+      'viet',
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('🇻🇳'), findsOneWidget);
+    await tester.tap(find.text('Vietnam').last);
+    await tester.pumpAndSettle();
+    await tester.pumpAndSettle();
+    await pressStep('Next');
+    await pressStep('CAM');
+    await pressStep('Left');
+    await pressStep('Next');
+    expect(find.text('League'), findsOneWidget);
+    expect(find.text('Club'), findsOneWidget);
+    await tester.tap(find.byTooltip('Back'));
+    await tester.pumpAndSettle();
+    for (final label in ['CAM', 'Left']) {
+      expect(
+        tester
+            .widget<ChoiceChip>(find.widgetWithText(ChoiceChip, label))
+            .selected,
+        isTrue,
+      );
+    }
+    await pressStep('Next');
     await tester.ensureVisible(find.text('Begin Career'));
     await tester.tap(find.text('Begin Career'));
     await tester.pumpAndSettle();
 
     expect(find.byType(HomeShell), findsOneWidget);
+    expect(find.textContaining('Vietnam'), findsOneWidget);
     Future<void> press(Finder target) async {
       await tester.ensureVisible(target);
       await tester.tap(target);

@@ -92,12 +92,9 @@ class _HomeShellState extends ConsumerState<HomeShell>
           title: Text(
             'Season ${snap.season_number}  /  ${snap.club_name}',
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              fontFamily: 'Lilita',
-              fontFamilyFallback: ['Nunito'],
-              fontWeight: FontWeight.w400,
-              fontSize: 19,
-              color: Color(0xffffdc9d),
+            style: Theme.of(context).textTheme.titleLarge?.copyWith(
+              fontSize: 20,
+              color: CareerPalette.gold,
             ),
           ),
           actions: [
@@ -180,7 +177,7 @@ class _Dock extends StatelessWidget {
   Widget _item(BuildContext context, int i) {
     final more = i == 4;
     final active = more ? tabs.index >= 4 : tabs.index == i;
-    final color = active ? const Color(0xffffdc9d) : const Color(0xffcbc2df);
+    final color = active ? CareerPalette.gold : CareerPalette.muted;
     final label = more ? (active ? labels[tabs.index] : 'More') : labels[i];
     return Semantics(
       selected: active,
@@ -227,7 +224,7 @@ class _Dock extends StatelessWidget {
             gradient: LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
-              colors: [active ? const Color(0xff73404e) : panel, ink],
+              colors: [active ? CareerPalette.selected : panel, ink],
             ),
           ),
           child: Column(
@@ -248,12 +245,9 @@ class _Dock extends StatelessWidget {
                 textAlign: TextAlign.center,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontFamily: 'Lilita',
-                  fontWeight: FontWeight.w400,
-                  fontSize: 14,
-                  color: color,
-                ),
+                style: Theme.of(
+                  context,
+                ).textTheme.titleLarge?.copyWith(fontSize: 14, color: color),
               ),
             ],
           ),

@@ -159,7 +159,7 @@ class _MatchTabState extends ConsumerState<MatchTab>
             child: _beat == null && !state.beatSessionActive
                 ? Column(
                     children: [
-                      const SizedBox(height: 18),
+                      const SizedBox(height: 16),
                       Row(
                         children: [
                           _team(
@@ -170,15 +170,11 @@ class _MatchTabState extends ConsumerState<MatchTab>
                                 : nextFixture.opponent,
                             nextFixture.is_home,
                           ),
-                          const Padding(
-                            padding: EdgeInsets.symmetric(horizontal: 6),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 8),
                             child: Text(
                               'VS',
-                              style: TextStyle(
-                                fontFamily: 'Lilita',
-                                fontFamilyFallback: ['Nunito'],
-                                fontWeight: FontWeight.w400,
-                              ),
+                              style: Theme.of(context).textTheme.titleLarge,
                             ),
                           ),
                           _team(
@@ -191,7 +187,7 @@ class _MatchTabState extends ConsumerState<MatchTab>
                           ),
                         ],
                       ),
-                      const SizedBox(height: 18),
+                      const SizedBox(height: 16),
                       CareerLabel('friendly', Text(nextFixture.date)),
                     ],
                   )
@@ -237,7 +233,12 @@ class _MatchTabState extends ConsumerState<MatchTab>
               color: Theme.of(context).colorScheme.secondaryContainer,
               child: Padding(
                 padding: const EdgeInsets.all(12),
-                child: Text(_latest!),
+                child: Text(
+                  _latest!,
+                  style: TextStyle(
+                    color: Theme.of(context).colorScheme.onSecondaryContainer,
+                  ),
+                ),
               ),
             ),
           ),
@@ -270,6 +271,7 @@ class _MatchTabState extends ConsumerState<MatchTab>
                       Text(
                         "${_beat!.choices[i].primary_attr} ${_skills[_beat!.choices[i].primary_attr] ?? '—'} · Difficulty ${_beat!.choices[i].difficulty}",
                         textAlign: TextAlign.center,
+                        style: Theme.of(context).textTheme.bodySmall,
                       ),
                     ],
                   ),
@@ -281,7 +283,7 @@ class _MatchTabState extends ConsumerState<MatchTab>
           const Divider(height: 32),
           Text(
             'FT ${_result!.goals_for} – ${_result!.goals_against}',
-            style: Theme.of(context).textTheme.headlineSmall,
+            style: Theme.of(context).textTheme.titleLarge,
           ),
           if (_formChange != null) Text(_formChange!),
           // Output rating shown separate from the scoreline (guide §3.4).
@@ -314,12 +316,9 @@ Widget _team(BuildContext context, String side, String name, bool own) =>
           ),
           Text(
             side,
-            style: TextStyle(
-              color: own ? coral : Colors.white,
-              fontSize: 13,
-              letterSpacing: 1.4,
-              fontWeight: FontWeight.w700,
-            ),
+            style: Theme.of(
+              context,
+            ).textTheme.labelLarge?.copyWith(color: own ? coral : Colors.white),
           ),
           Text(
             name,

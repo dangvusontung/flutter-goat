@@ -32,6 +32,9 @@ class FrbBridge implements BridgeApi {
       ];
 
   @override
+  Future<List<String>> listNationalities() => frb.listNationalities();
+
+  @override
   Future<List<CreationRole>> listRolesForCreation() async => [
         for (final r in await frb.listRolesForCreation())
           (id: r.roleId, name: r.name),
@@ -39,8 +42,9 @@ class FrbBridge implements BridgeApi {
 
   @override
   Future<GoatGameState> newGame(String playerName, int position, int clubId,
-          int seed, int lifestyle, {int? primaryRole}) async =>
-      _state(await frb.newGame(
+          int seed, int lifestyle, {int? primaryRole, String? nationality}) async =>
+      _state(await frb.newGameWithNationality(
+        nationality: nationality,
         playerName: playerName,
         position: position,
         clubId: clubId,

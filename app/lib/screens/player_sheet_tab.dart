@@ -82,7 +82,7 @@ class _PlayerState extends ConsumerState<PlayerSheetTab> {
                             child: Container(
                               padding: const EdgeInsets.fromLTRB(9, 16, 9, 10),
                               decoration: const BoxDecoration(
-                                color: Color(0xffffdb9f),
+                                color: CareerPalette.rating,
                                 borderRadius: BorderRadius.vertical(
                                   bottom: Radius.circular(18),
                                 ),
@@ -94,12 +94,12 @@ class _PlayerState extends ConsumerState<PlayerSheetTab> {
                                     semanticsLabel:
                                         'Overall rating ${snap.ovr}',
                                     textScaler: TextScaler.noScaling,
-                                    style: _display(44, ink),
+                                    style: _display(context, 44, ink),
                                   ),
                                   Text(
                                     position,
                                     textScaler: TextScaler.noScaling,
-                                    style: _display(20, ink),
+                                    style: _display(context, 20, ink),
                                   ),
                                 ],
                               ),
@@ -113,7 +113,7 @@ class _PlayerState extends ConsumerState<PlayerSheetTab> {
                       child: Text(
                         snap.player_name,
                         textAlign: TextAlign.center,
-                        style: _display(28, Colors.white),
+                        style: _display(context, 28, Colors.white),
                       ),
                     ),
                     Padding(
@@ -122,7 +122,7 @@ class _PlayerState extends ConsumerState<PlayerSheetTab> {
                         '${snap.club_name}  ·  ${snap.nationality}',
                         textAlign: TextAlign.center,
                         style: const TextStyle(
-                          color: Color(0xffffdb9f),
+                          color: CareerPalette.rating,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
@@ -153,14 +153,18 @@ class _PlayerState extends ConsumerState<PlayerSheetTab> {
                                       children: [
                                         Text(
                                           '${e.value}',
-                                          style: _display(23, Colors.white),
+                                          style: _display(
+                                            context,
+                                            23,
+                                            Colors.white,
+                                          ),
                                         ),
                                         Text(
                                           e.key.toUpperCase(),
                                           style: const TextStyle(
                                             fontSize: 11,
                                             fontWeight: FontWeight.w800,
-                                            color: Color(0xffdacdf7),
+                                            color: CareerPalette.muted,
                                           ),
                                         ),
                                       ],
@@ -208,7 +212,7 @@ class _PlayerState extends ConsumerState<PlayerSheetTab> {
               child: Text(
                 _section,
                 textAlign: TextAlign.center,
-                style: _display(24, Colors.white),
+                style: _display(context, 24, Colors.white),
               ),
             ),
             IconButton(
@@ -291,7 +295,7 @@ class _PlayerState extends ConsumerState<PlayerSheetTab> {
           ),
       ],
     );
-    const gold = Color(0xffffdc9d);
+    const gold = CareerPalette.gold;
     final reverse = ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 460),
       child: ClipPath(
@@ -310,7 +314,7 @@ class _PlayerState extends ConsumerState<PlayerSheetTab> {
                     children: [
                       Text(
                         '${snap.ovr}  ·  ${snap.player_name}  ·  $position',
-                        style: _display(21, gold),
+                        style: _display(context, 21, gold),
                         textAlign: TextAlign.center,
                       ),
                       const SizedBox(height: 12),
@@ -411,14 +415,9 @@ class _PlayerState extends ConsumerState<PlayerSheetTab> {
   }
 }
 
-TextStyle _display(double size, Color color) => TextStyle(
-  fontFamily: 'Lilita',
-  fontFamilyFallback: const ['Nunito'],
-  fontWeight: FontWeight.w400,
-  fontSize: size,
-  height: 1.08,
-  color: color,
-);
+TextStyle _display(BuildContext context, double size, Color color) => Theme.of(
+  context,
+).textTheme.titleLarge!.copyWith(fontSize: size, height: 1.08, color: color);
 
 class _Shield extends CustomClipper<Path> {
   const _Shield();
@@ -452,15 +451,16 @@ class _AttrBar extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 4),
       child: Row(
         children: [
-          SizedBox(width: 110, child: Text(attr.name)),
+          Expanded(flex: 3, child: Text(attr.name)),
           Expanded(
+            flex: 4,
             child: Stack(
               children: [
                 LinearProgressIndicator(
                   value: attr.potential / 100,
                   minHeight: 10,
-                  color: Colors.white24,
-                  backgroundColor: Colors.white10,
+                  color: CareerPalette.lavender.withValues(alpha: .45),
+                  backgroundColor: Theme.of(context).colorScheme.outlineVariant,
                 ),
                 LinearProgressIndicator(
                   value: attr.current / 100,
@@ -470,10 +470,10 @@ class _AttrBar extends StatelessWidget {
               ],
             ),
           ),
-          SizedBox(
-            width: 70,
+          Padding(
+            padding: const EdgeInsets.only(left: 8),
             child: Text(
-              ' ${attr.current}/${attr.potential}',
+              '${attr.current}/${attr.potential}',
               textAlign: TextAlign.right,
               style: Theme.of(context).textTheme.bodySmall,
             ),
@@ -498,13 +498,15 @@ class _Status extends StatelessWidget {
           icon,
           size: 22,
           color: icon == Icons.bolt
-              ? const Color(0xffffdc72)
+              ? CareerPalette.energy
               : icon == Icons.favorite
               ? coral
-              : const Color(0xff88ead5),
+              : CareerPalette.form,
         ),
         const SizedBox(width: 6),
-        Flexible(child: Text(label, style: _display(16, Colors.white))),
+        Flexible(
+          child: Text(label, style: _display(context, 16, Colors.white)),
+        ),
       ],
     ),
   );

@@ -48,7 +48,7 @@ class MainMenuScreen extends ConsumerWidget {
                   MaterialPageRoute(builder: (_) => const CreatePlayerScreen()),
                 ),
         ),
-        const SizedBox(height: 9),
+        const SizedBox(height: 8),
         _Command(
           primary: false,
           onTap: busy ? null : () => _load(context, ref),
@@ -64,12 +64,22 @@ class MainMenuScreen extends ConsumerWidget {
                   ),
           ),
         if (!kIsWeb)
-          FilledButton.icon(
+          OutlinedButton.icon(
             icon: const Icon(Icons.stadium),
-            label: const Text("Sân 2D · 90 phút"),
+            label: const Text("Sân 2D · 2 hiệp × 90 giây"),
             onPressed: () => Navigator.of(
               context,
             ).push(MaterialPageRoute(builder: (_) => const PitchScreen())),
+          ),
+        if (!kIsWeb)
+          TextButton.icon(
+            icon: const Icon(Icons.sports),
+            label: const Text('Tập luyện · Tối đa 90 giây'),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (_) => const PitchScreen(training: true),
+              ),
+            ),
           ),
         if (busy) const LinearProgressIndicator(),
       ],
@@ -205,46 +215,44 @@ class _Command extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final label = Row(
+      children: [
+        Expanded(
+          child: primary
+              ? const CareerLabel('start', Text('New Career'))
+              : const Row(
+                  children: [
+                    Icon(Icons.history),
+                    SizedBox(width: 8),
+                    Flexible(child: Text('Load Career')),
+                  ],
+                ),
+        ),
+        Icon(primary ? Icons.double_arrow : Icons.chevron_right),
+      ],
+    );
     return Transform(
       alignment: Alignment.center,
       transform: Matrix4.skewX(-.16),
-      child: FilledButton(
-        onPressed: onTap,
-        style:
-            FilledButton.styleFrom(
-              shape: const RoundedRectangleBorder(),
-              backgroundColor: primary ? coral : ink.withValues(alpha: .94),
-              foregroundColor: primary ? ink : Colors.white,
-              side: BorderSide(
-                color: primary ? coral : const Color(0xff9286af),
+      child: primary
+          ? FilledButton(
+              onPressed: onTap,
+              style: FilledButton.styleFrom(
+                minimumSize: const Size(64, 60),
+                shape: const RoundedRectangleBorder(),
               ),
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-              minimumSize: Size(64, primary ? 60 : 52),
-              textStyle: const TextStyle(
-                fontFamily: 'Nunito',
-                fontWeight: FontWeight.w700,
-                fontSize: 19,
+              child: label,
+            )
+          : OutlinedButton(
+              onPressed: onTap,
+              style: OutlinedButton.styleFrom(
+                minimumSize: const Size(64, 52),
+                shape: const RoundedRectangleBorder(),
+                backgroundColor: ink.withValues(alpha: .94),
+                foregroundColor: CareerPalette.muted,
               ),
-            ).copyWith(
-              overlayColor: WidgetStateProperty.resolveWith(
-                (states) => states.contains(WidgetState.pressed)
-                    ? Colors.white38
-                    : null,
-              ),
+              child: label,
             ),
-        child: Row(
-          children: [
-            if (primary)
-              const Expanded(child: CareerLabel('start', Text('New Career')))
-            else ...[
-              const SizedBox(width: 32, child: Icon(Icons.history)),
-              const SizedBox(width: 8),
-              const Expanded(child: Text('Load Career')),
-            ],
-            Icon(primary ? Icons.double_arrow : Icons.chevron_right),
-          ],
-        ),
-      ),
     );
   }
 }

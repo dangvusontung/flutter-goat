@@ -151,6 +151,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   MatchResultDto dco_decode_match_result_dto(dynamic raw);
 
   @protected
+  String? dco_decode_opt_String(dynamic raw);
+
+  @protected
   ActiveBeatDto? dco_decode_opt_box_autoadd_active_beat_dto(dynamic raw);
 
   @protected
@@ -173,7 +176,7 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   (GoatGameState, MatchResultDto)
-      dco_decode_record_goat_game_state_match_result_dto(dynamic raw);
+  dco_decode_record_goat_game_state_match_result_dto(dynamic raw);
 
   @protected
   RivalVerdictDto dco_decode_rival_verdict_dto(dynamic raw);
@@ -237,19 +240,23 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   ActiveBeatDto sse_decode_box_autoadd_active_beat_dto(
-      SseDeserializer deserializer);
+    SseDeserializer deserializer,
+  );
 
   @protected
   BeatOutcomeDto sse_decode_box_autoadd_beat_outcome_dto(
-      SseDeserializer deserializer);
+    SseDeserializer deserializer,
+  );
 
   @protected
   GoatGameState sse_decode_box_autoadd_goat_game_state(
-      SseDeserializer deserializer);
+    SseDeserializer deserializer,
+  );
 
   @protected
   MatchResultDto sse_decode_box_autoadd_match_result_dto(
-      SseDeserializer deserializer);
+    SseDeserializer deserializer,
+  );
 
   @protected
   int sse_decode_box_autoadd_u_8(SseDeserializer deserializer);
@@ -295,30 +302,36 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<BeatChoiceDto> sse_decode_list_beat_choice_dto(
-      SseDeserializer deserializer);
+    SseDeserializer deserializer,
+  );
 
   @protected
   List<ClubDto> sse_decode_list_club_dto(SseDeserializer deserializer);
 
   @protected
   List<CreationRoleDto> sse_decode_list_creation_role_dto(
-      SseDeserializer deserializer);
+    SseDeserializer deserializer,
+  );
 
   @protected
   List<FlashpointDto> sse_decode_list_flashpoint_dto(
-      SseDeserializer deserializer);
+    SseDeserializer deserializer,
+  );
 
   @protected
   List<LeagueSummaryDto> sse_decode_list_league_summary_dto(
-      SseDeserializer deserializer);
+    SseDeserializer deserializer,
+  );
 
   @protected
   List<LegacyAxisDto> sse_decode_list_legacy_axis_dto(
-      SseDeserializer deserializer);
+    SseDeserializer deserializer,
+  );
 
   @protected
   List<PantheonEntryDto> sse_decode_list_pantheon_entry_dto(
-      SseDeserializer deserializer);
+    SseDeserializer deserializer,
+  );
 
   @protected
   List<PeerDto> sse_decode_list_peer_dto(SseDeserializer deserializer);
@@ -340,41 +353,52 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<SchoolRankingDto> sse_decode_list_school_ranking_dto(
-      SseDeserializer deserializer);
+    SseDeserializer deserializer,
+  );
 
   @protected
   List<SchoolVerdictDto> sse_decode_list_school_verdict_dto(
-      SseDeserializer deserializer);
+    SseDeserializer deserializer,
+  );
 
   @protected
   List<TableRowDto> sse_decode_list_table_row_dto(SseDeserializer deserializer);
 
   @protected
   List<TransferOfferDto> sse_decode_list_transfer_offer_dto(
-      SseDeserializer deserializer);
+    SseDeserializer deserializer,
+  );
 
   @protected
   List<WeekFixtureDto> sse_decode_list_week_fixture_dto(
-      SseDeserializer deserializer);
+    SseDeserializer deserializer,
+  );
 
   @protected
   MatchResultDto sse_decode_match_result_dto(SseDeserializer deserializer);
 
   @protected
+  String? sse_decode_opt_String(SseDeserializer deserializer);
+
+  @protected
   ActiveBeatDto? sse_decode_opt_box_autoadd_active_beat_dto(
-      SseDeserializer deserializer);
+    SseDeserializer deserializer,
+  );
 
   @protected
   BeatOutcomeDto? sse_decode_opt_box_autoadd_beat_outcome_dto(
-      SseDeserializer deserializer);
+    SseDeserializer deserializer,
+  );
 
   @protected
   GoatGameState? sse_decode_opt_box_autoadd_goat_game_state(
-      SseDeserializer deserializer);
+    SseDeserializer deserializer,
+  );
 
   @protected
   MatchResultDto? sse_decode_opt_box_autoadd_match_result_dto(
-      SseDeserializer deserializer);
+    SseDeserializer deserializer,
+  );
 
   @protected
   int? sse_decode_opt_box_autoadd_u_8(SseDeserializer deserializer);
@@ -387,8 +411,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   (GoatGameState, MatchResultDto)
-      sse_decode_record_goat_game_state_match_result_dto(
-          SseDeserializer deserializer);
+  sse_decode_record_goat_game_state_match_result_dto(
+    SseDeserializer deserializer,
+  );
 
   @protected
   RivalVerdictDto sse_decode_rival_verdict_dto(SseDeserializer deserializer);
@@ -446,26 +471,36 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_beat_outcome_dto(
-      BeatOutcomeDto self, SseSerializer serializer);
+    BeatOutcomeDto self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_bool(bool self, SseSerializer serializer);
 
   @protected
   void sse_encode_box_autoadd_active_beat_dto(
-      ActiveBeatDto self, SseSerializer serializer);
+    ActiveBeatDto self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_box_autoadd_beat_outcome_dto(
-      BeatOutcomeDto self, SseSerializer serializer);
+    BeatOutcomeDto self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_box_autoadd_goat_game_state(
-      GoatGameState self, SseSerializer serializer);
+    GoatGameState self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_box_autoadd_match_result_dto(
-      MatchResultDto self, SseSerializer serializer);
+    MatchResultDto self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_box_autoadd_u_8(int self, SseSerializer serializer);
@@ -475,7 +510,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_creation_role_dto(
-      CreationRoleDto self, SseSerializer serializer);
+    CreationRoleDto self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_family_dto(FamilyDto self, SseSerializer serializer);
@@ -494,7 +531,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_league_summary_dto(
-      LeagueSummaryDto self, SseSerializer serializer);
+    LeagueSummaryDto self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_legacy_axis_dto(LegacyAxisDto self, SseSerializer serializer);
@@ -513,127 +552,180 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_list_beat_choice_dto(
-      List<BeatChoiceDto> self, SseSerializer serializer);
+    List<BeatChoiceDto> self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_list_club_dto(List<ClubDto> self, SseSerializer serializer);
 
   @protected
   void sse_encode_list_creation_role_dto(
-      List<CreationRoleDto> self, SseSerializer serializer);
+    List<CreationRoleDto> self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_list_flashpoint_dto(
-      List<FlashpointDto> self, SseSerializer serializer);
+    List<FlashpointDto> self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_list_league_summary_dto(
-      List<LeagueSummaryDto> self, SseSerializer serializer);
+    List<LeagueSummaryDto> self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_list_legacy_axis_dto(
-      List<LegacyAxisDto> self, SseSerializer serializer);
+    List<LegacyAxisDto> self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_list_pantheon_entry_dto(
-      List<PantheonEntryDto> self, SseSerializer serializer);
+    List<PantheonEntryDto> self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_list_peer_dto(List<PeerDto> self, SseSerializer serializer);
 
   @protected
   void sse_encode_list_prim_i_32_loose(
-      List<int> self, SseSerializer serializer);
+    List<int> self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_list_prim_i_32_strict(
-      Int32List self, SseSerializer serializer);
+    Int32List self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_list_prim_u_8_loose(List<int> self, SseSerializer serializer);
 
   @protected
   void sse_encode_list_prim_u_8_strict(
-      Uint8List self, SseSerializer serializer);
+    Uint8List self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_list_role_dto(List<RoleDto> self, SseSerializer serializer);
 
   @protected
   void sse_encode_list_school_ranking_dto(
-      List<SchoolRankingDto> self, SseSerializer serializer);
+    List<SchoolRankingDto> self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_list_school_verdict_dto(
-      List<SchoolVerdictDto> self, SseSerializer serializer);
+    List<SchoolVerdictDto> self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_list_table_row_dto(
-      List<TableRowDto> self, SseSerializer serializer);
+    List<TableRowDto> self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_list_transfer_offer_dto(
-      List<TransferOfferDto> self, SseSerializer serializer);
+    List<TransferOfferDto> self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_list_week_fixture_dto(
-      List<WeekFixtureDto> self, SseSerializer serializer);
+    List<WeekFixtureDto> self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_match_result_dto(
-      MatchResultDto self, SseSerializer serializer);
+    MatchResultDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_opt_String(String? self, SseSerializer serializer);
 
   @protected
   void sse_encode_opt_box_autoadd_active_beat_dto(
-      ActiveBeatDto? self, SseSerializer serializer);
+    ActiveBeatDto? self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_opt_box_autoadd_beat_outcome_dto(
-      BeatOutcomeDto? self, SseSerializer serializer);
+    BeatOutcomeDto? self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_opt_box_autoadd_goat_game_state(
-      GoatGameState? self, SseSerializer serializer);
+    GoatGameState? self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_opt_box_autoadd_match_result_dto(
-      MatchResultDto? self, SseSerializer serializer);
+    MatchResultDto? self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_opt_box_autoadd_u_8(int? self, SseSerializer serializer);
 
   @protected
   void sse_encode_pantheon_entry_dto(
-      PantheonEntryDto self, SseSerializer serializer);
+    PantheonEntryDto self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_peer_dto(PeerDto self, SseSerializer serializer);
 
   @protected
   void sse_encode_record_goat_game_state_match_result_dto(
-      (GoatGameState, MatchResultDto) self, SseSerializer serializer);
+    (GoatGameState, MatchResultDto) self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_rival_verdict_dto(
-      RivalVerdictDto self, SseSerializer serializer);
+    RivalVerdictDto self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_role_dto(RoleDto self, SseSerializer serializer);
 
   @protected
   void sse_encode_school_ranking_dto(
-      SchoolRankingDto self, SseSerializer serializer);
+    SchoolRankingDto self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_school_verdict_dto(
-      SchoolVerdictDto self, SseSerializer serializer);
+    SchoolVerdictDto self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_table_row_dto(TableRowDto self, SseSerializer serializer);
 
   @protected
   void sse_encode_transfer_offer_dto(
-      TransferOfferDto self, SseSerializer serializer);
+    TransferOfferDto self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_trial_view(TrialView self, SseSerializer serializer);
@@ -655,7 +747,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_week_fixture_dto(
-      WeekFixtureDto self, SseSerializer serializer);
+    WeekFixtureDto self,
+    SseSerializer serializer,
+  );
 }
 
 // Section: wire_class
@@ -666,9 +760,9 @@ class RustLibWire implements BaseWire {
 
   /// Holds the symbol lookup function.
   final ffi.Pointer<T> Function<T extends ffi.NativeType>(String symbolName)
-      _lookup;
+  _lookup;
 
   /// The symbols are looked up in [dynamicLibrary].
   RustLibWire(ffi.DynamicLibrary dynamicLibrary)
-      : _lookup = dynamicLibrary.lookup;
+    : _lookup = dynamicLibrary.lookup;
 }

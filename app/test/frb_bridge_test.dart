@@ -1,4 +1,10 @@
+import 'dart:convert';
+import 'package:goat_app/src/rust/api.dart' show pitchRequest;
+import 'package:goat_app/screens/pitch_report.dart';
+import 'package:goat_app/screens/pitch_screen.dart';
+import 'package:goat_app/screens/pitch_action_button.dart';
 import 'package:goat_app/screens/live_pitch.dart';
+import 'package:goat_app/screens/train_tab.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:goat_app/main.dart';
@@ -15,19 +21,19 @@ import 'package:goat_app/src/rust/frb_generated.dart';
 /// host VM via frb's external-library mechanism and exercises a handful of
 /// calls against the REAL Rust core (not the mock).
 ///
-/// Prerequisite: `cargo build -p goat-bridge` in the goat-rust repo produces
-/// target/debug/libgoat_bridge.so. If that file is missing this test fails
-/// loudly — rebuild it; do not skip silently.
+/// From app/, run `cargo build --manifest-path rust/Cargo.toml` to build
+/// the host library at the revision pinned by this Flutter application.
 final _libPath =
     Platform.environment['GOAT_BRIDGE_LIB'] ??
-    '../../goat-rust/target/debug/libgoat_bridge.so';
+    'rust/target/debug/libgoat_bridge.so';
 
 void main() {
   setUpAll(() async {
     expect(
       File(_libPath).existsSync(),
       isTrue,
-      reason: 'run `cargo build -p goat-bridge` in the goat-rust repo first',
+      reason:
+          'run `cargo build --manifest-path rust/Cargo.toml` from app/ first',
     );
     await RustLib.init(externalLibrary: ExternalLibrary.open(_libPath));
   });
@@ -96,12 +102,22 @@ void main() {
     var failures = 0;
     for (final seed in [42, 43, 44]) {
       final club = (await b.listClubs(seed)).first.club_id;
-      await b.newGame('Nguyễn Minh', 0, club, seed, 1);
+      expect(await b.listNationalities(), contains('Vietnam'));
+      final created = await b.newGame(
+        'Nguyễn Minh',
+        0,
+        club,
+        seed,
+        1,
+        nationality: 'Vietnam',
+      );
+      expect(created.nationality, 'Vietnam');
       await b.advanceWeek();
       expect(await b.saveGame(path), isTrue);
       Future<List<String>> play(int strategy) async {
         final loaded = (await b.loadGame(path))!;
         expect(loaded.player_name, 'Nguyễn Minh');
+        expect(loaded.nationality, 'Vietnam');
         expect(loaded.season_round, 0);
         var beat = await b.startInteractiveMatch();
         expect(beat, isNotNull);
@@ -150,6 +166,219 @@ void main() {
     fail("No offer");
   });
 
+  testWidgets(
+    'full-time report crosses bounded batches and reloads from disk',
+    (tester) async {
+      final dir = Directory.systemTemp.createTempSync();
+      addTearDown(() => dir.deleteSync(recursive: true));
+      final saved = await tester.runAsync(() async {
+        Future<dynamic> send(Map cmd) async =>
+            jsonDecode(await pitchRequest(command: jsonEncode(cmd)));
+        final start = await send({
+          'seed': 42,
+          'engineVersion': 2,
+          'scenario': 'strongStrong',
+        });
+        final id = start[0];
+        var batch = start[1];
+        await expectLater(
+          send({'id': id, 'tick': -1, 'continue': true}),
+          throwsA(anything),
+        );
+        final sync = await send({'id': id, 'sync': true});
+        expect(sync['endTick'], batch['endTick']);
+        expect(sync['decision'], batch['decision']);
+        expect(sync['terminal'], batch['terminal']);
+        expect(sync['names'], start[2]);
+        expect(sync['ratings'], start[3]);
+        bool second = false, added = false, restart = false, branched = false;
+        while (true) {
+          final frames = batch['frames'] as List;
+          expect(frames.length, inInclusiveRange(1, 50));
+          for (final f in frames) {
+            second = second || f['clock'][0] == 2;
+            added = added || f['clock'][1] > 13500;
+          }
+          restart = restart || batch['restart'] != null;
+          if (batch['finished'] == true) break;
+          final tick = batch['endTick'];
+          final options = batch['decision']?['options'] as List?;
+          final command = {
+            'id': id,
+            'tick': tick,
+            if (options == null)
+              'continue': true
+            else
+              'pick': options.contains('auto') ? 'auto' : options.first,
+          };
+          batch = await send(command);
+          if (!branched && options != null && options.length > 1) {
+            final undo = await send({
+              'id': id,
+              'tick': batch['endTick'],
+              'undo': true,
+            });
+            expect(undo, tick);
+            final replay = await send(command);
+            expect(replay, batch);
+            await send({'id': id, 'tick': replay['endTick'], 'undo': true});
+            batch = await send({
+              ...command,
+              'pick': options.firstWhere((p) => p != command['pick']),
+            });
+            branched = true;
+          }
+        }
+        expect([second, added, restart, branched], everyElement(isTrue));
+        final cmd = {
+          'id': id,
+          'tick': batch['endTick'],
+          'historyDir': dir.path,
+          'saveReport': true,
+        };
+        final report = await send(cmd);
+        expect(await send(cmd), report);
+        await send({'seed': 43, 'training': true});
+        expect(await send({'historyDir': dir.path, 'listReports': true}), [
+          report['id'],
+        ]);
+        final loaded = await send({
+          'historyDir': dir.path,
+          'loadReport': report['id'],
+        });
+        expect(loaded, report);
+        final rebuilt = await send({
+          'historyDir': dir.path,
+          'replayReport': report['id'],
+        });
+        expect(rebuilt['teams'], loaded['teams']);
+        expect(rebuilt['actions'], loaded['actions']);
+        return loaded as Map;
+      });
+      expect(saved, isNotNull);
+      await tester.pumpWidget(MaterialApp(home: PitchReport(saved!)));
+      expect(find.text('Final score'), findsOneWidget);
+      await tester.tap(find.text('Highlights'));
+      await tester.pumpAndSettle();
+      expect(find.text('Kick-off'), findsWidgets);
+      await tester.tap(find.text('All Actions'));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets("pitch training restores a decision and replays its pick", (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(1000, 800);
+    addTearDown(tester.view.reset);
+    Future<void> settleBridge() async {
+      for (var i = 0; i < 10; i++) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 15)),
+        );
+        await tester.pump();
+      }
+    }
+
+    await tester.pumpWidget(
+      const MaterialApp(home: PitchScreen(training: true)),
+    );
+    await settleBridge();
+    final pick = find.text("Để AI xử lý");
+    final roleMenu = tester
+        .widgetList<PopupMenuButton<String>>(
+          find.byType(PopupMenuButton<String>),
+        )
+        .firstWhere((w) => w.tooltip!.contains('bài tập'));
+    roleMenu.onSelected!('attackPress');
+    await settleBridge();
+    final field = find.byWidgetPredicate(
+      (w) => w is CustomPaint && w.painter is PitchPainter,
+    );
+    final painter = tester.widget<CustomPaint>(field).painter! as PitchPainter;
+    final control = find.byType(PitchActionButton);
+    for (var i = 0; i < 11; i++) {
+      if (i == painter.controlled) continue;
+      await tester.tapAt(
+        tester.getTopLeft(field) +
+            painter.screen(painter.position(i), tester.getSize(field)),
+      );
+      await tester.pump();
+      if (control.evaluate().isNotEmpty) {
+        final labels = tester.widget<PitchActionButton>(control).labels;
+        expect(labels.first, 'Chuyền · ' + painter.names[i]);
+        expect(
+          labels
+              .skip(1)
+              .every((s) => s == null || s == 'Chọc khe · ' + painter.names[i]),
+          isTrue,
+        );
+        break;
+      }
+    }
+    expect(control, findsOneWidget);
+    await tester.tap(control);
+    await settleBridge();
+    await tester.tap(find.byTooltip("Chọn lại pha trước"));
+    await settleBridge();
+    roleMenu.onSelected!('forward');
+    await settleBridge();
+    final fullPitch =
+        tester.widget<CustomPaint>(field).painter! as PitchPainter;
+    final destination =
+        tester.getTopLeft(field) +
+        fullPitch.screen(const Offset(3, 3), tester.getSize(field));
+    await tester.tapAt(destination);
+    await settleBridge();
+    final marker = find.byKey(const ValueKey('point-marker'));
+    expect((tester.getCenter(marker) - destination).distance, lessThan(1));
+    final menu = find.byKey(const ValueKey('point-options'));
+    final carry = find.descendant(of: menu, matching: find.text('Rê tới đây'));
+    expect(carry, findsOneWidget);
+    await tester.tap(carry);
+    await settleBridge();
+    expect(menu, findsNothing);
+    await tester.tap(find.byTooltip("Chọn lại pha trước"));
+    await settleBridge();
+    Future<String> play() async {
+      await tester.ensureVisible(pick);
+      await tester.tap(pick);
+      await settleBridge();
+      await tester.tap(find.byTooltip("Đến pha chọn"));
+      await tester.pump();
+      return tester.widget<Text>(find.textContaining("San hô").first).data!;
+    }
+
+    final played = await play();
+    await tester.tap(find.byTooltip("Chọn lại pha trước"));
+    await settleBridge();
+    expect(pick, findsOneWidget);
+    expect(await play(), played);
+
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: PitchScreen(key: ValueKey('timed drill'), training: true),
+      ),
+    );
+    await settleBridge();
+    await tester.tap(pick);
+    await settleBridge();
+    for (var i = 0; i < 361; i++) {
+      if (pick.evaluate().isNotEmpty) {
+        await tester.ensureVisible(pick);
+        await tester.tap(pick);
+        await settleBridge();
+      }
+      await tester.pump(const Duration(milliseconds: 250));
+    }
+    expect(find.text('Hết lượt tập'), findsOneWidget);
+    await tester.tap(find.text('Tập lại · 90 giây'));
+    await settleBridge();
+    expect(pick, findsOneWidget);
+  });
+
   testWidgets('career icons and interactive match with real Rust', (
     tester,
   ) async {
@@ -189,20 +418,28 @@ void main() {
     icon('start');
     await tap(find.text('New Career'));
     await tester.enterText(find.byType(TextFormField), '  Nguyễn Minh  ');
+    await tap(find.text('Next'));
+    await tap(find.text('Next'));
     await tap(find.text('Begin Career'));
     expect(find.text('Nguyễn Minh'), findsOneWidget);
     await tap(find.text('Train'));
+    final trainingScroll = find.descendant(
+      of: find.byType(TrainTab),
+      matching: find.byType(Scrollable),
+    );
     await tester.scrollUntilVisible(
       find.text('Set routine'),
       350,
-      scrollable: find
-          .descendant(
-            of: find.byType(ListView),
-            matching: find.byType(Scrollable),
-          )
-          .first,
+      scrollable: trainingScroll,
     );
     icon('train');
+    // Lay out the next list items after the routine button scrolls into view.
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('Advance week'),
+      350,
+      scrollable: trainingScroll,
+    );
     await tap(find.text('Advance week'));
     await tap(find.text('Match'));
     icon('friendly');

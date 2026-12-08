@@ -24,12 +24,7 @@ class _AttackDemoState extends State<AttackDemo> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    backgroundColor: night,
-    appBar: AppBar(
-      backgroundColor: night,
-      foregroundColor: Colors.white,
-      title: const Text('GOAT   /   Pha bóng mẫu'),
-    ),
+    appBar: AppBar(title: const Text('GOAT   /   Pha bóng mẫu')),
     body: SafeArea(
       child: Center(
         child: ConstrainedBox(
@@ -37,19 +32,22 @@ class _AttackDemoState extends State<AttackDemo> {
           child: ListView(
             padding: const EdgeInsets.all(16),
             children: [
-              const Text(
+              Text(
                 '78′    •    PHẢN CÔNG     /     BẠN LÀ SỐ 7',
-                style: TextStyle(color: lavender, fontWeight: FontWeight.bold),
+                style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                  color: Theme.of(context).colorScheme.secondary,
+                ),
               ),
               const SizedBox(height: 12),
               AspectRatio(
                 aspectRatio: 360 / 396,
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(18),
+                child: Card(
+                  clipBehavior: Clip.antiAlias,
+                  margin: EdgeInsets.zero,
                   child: GameWidget(game: game),
                 ),
               ),
-              const SizedBox(height: 18),
+              const SizedBox(height: 16),
               ValueListenableBuilder(
                 valueListenable: game.phase,
                 builder: (context, phase, _) {
@@ -73,54 +71,41 @@ class _AttackDemoState extends State<AttackDemo> {
                       'Thủ môn bắt gọn cú sút của bạn.',
                     ),
                   };
-                  Widget button(String label, Phase next, Color color) =>
-                      FilledButton(
-                        style: FilledButton.styleFrom(
-                          backgroundColor: color,
-                          foregroundColor: night,
-                          minimumSize: const Size(0, 52),
-                          textStyle: const TextStyle(
-                            fontSize: 18,
-                            fontFamily: 'Nunito',
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        onPressed: () => game.move(next),
-                        child: Text(label),
-                      );
                   return Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       Text(
                         title,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 27,
-                          fontWeight: FontWeight.w700,
-                        ),
+                        style: Theme.of(context).textTheme.titleLarge,
                       ),
                       Text(
                         detail,
-                        style: const TextStyle(
-                          color: Color(0xffd4cde5),
-                          fontSize: 16,
-                        ),
+                        style: Theme.of(context).textTheme.bodyMedium,
                       ),
                       const SizedBox(height: 16),
                       if (phase == Phase.decide)
                         Row(
                           children: [
                             Expanded(
-                              child: button('Chuyền', Phase.pass, lavender),
+                              child: OutlinedButton(
+                                onPressed: () => game.move(Phase.pass),
+                                child: const Text('Chuyền'),
+                              ),
                             ),
                             const SizedBox(width: 12),
                             Expanded(
-                              child: button('Sút', Phase.shoot, Colors.white),
+                              child: OutlinedButton(
+                                onPressed: () => game.move(Phase.shoot),
+                                child: const Text('Sút'),
+                              ),
                             ),
                           ],
                         ),
                       if (phase == Phase.goal || phase == Phase.saved)
-                        button('Chơi lại', Phase.approach, lavender),
+                        FilledButton(
+                          onPressed: () => game.move(Phase.approach),
+                          child: const Text('Chơi lại'),
+                        ),
                     ],
                   );
                 },
